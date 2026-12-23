@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem -Path \"D:\\\\project\\\\agent-skills-main\\\\engelstech-website22\\\\server\" -Force | ForEach-Object { $_.Name })",
+      "PowerShell(Get-ChildItem -Path \"D:\\\\project\\\\agent-skills-main\\\\engelstech-website22\" -Force | ForEach-Object { $_.Name })",
+      "PowerShell(node --version 2>&1)",
+      "PowerShell(npm *)",
+      "PowerShell(psql *)",
+      "PowerShell(docker info *)",
+      "PowerShell(netstat *)",
+      "PowerShell(Get-Process *)",
+      "PowerShell(Get-WmiObject *)"
+    ]
+  }
+}

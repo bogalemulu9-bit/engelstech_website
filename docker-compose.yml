@@ -1,0 +1,19 @@
+# Optional: run PostgreSQL locally with Docker instead of installing it.
+#   docker compose up -d
+# Then use this in server/.env:
+#   DATABASE_URL="postgresql://engelstech:devpassword@localhost:5432/engelstech?schema=public"
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: engelstech
+      POSTGRES_PASSWORD: devpassword
+      POSTGRES_DB: engelstech
+    ports:
+      - "5432:5432"
+    volumes:
+      - engelstech_pg:/var/lib/postgresql/data
+
+volumes:
+  engelstech_pg:

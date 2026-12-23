@@ -1,0 +1,45 @@
+/* Command Center (admin) styles — uses the same variables as site.css */
+.adm { display: flex; min-height: 100vh; background: var(--bg-soft); color: var(--ink); }
+.adm-side { flex: 0 0 248px; background: var(--navy); color: var(--on-dark-muted); padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; }
+.adm-side img { height: 30px; width: auto; align-self: flex-start; margin: 0 8px 6px; }
+.adm-side .label { margin: 16px 12px 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #6f86a6; }
+.adm-side a { display: block; padding: 10px 12px; border-radius: 10px; color: var(--on-dark-muted); text-decoration: none; font-size: 14px; font-weight: 600; }
+.adm-side a:hover { background: var(--navy-2); color: #fff; }
+.adm-side a.active { background: var(--blue); color: #fff; font-weight: 800; }
+.adm-main { flex: 1; min-width: 0; padding: 28px clamp(16px, 3vw, 40px) 48px; }
+.adm-top { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.adm-top h1 { margin: 0; font-size: 28px; font-weight: 800; }
+.adm-user { display: flex; gap: 10px; align-items: center; font-size: 13px; font-weight: 700; }
+.adm-menu { display: none; }
+@media (max-width: 900px) {
+  .adm { flex-direction: column; }
+  .adm-side { display: none; flex: none; }
+  .adm-side.open { display: flex; }
+  .adm-menu { display: inline-flex; }
+}
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.kpi-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.kpi-card p { margin: 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+.kpi-card strong { display: block; margin-top: 6px; font-size: 26px; font-weight: 800; }
+.panel-box { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+.table th { text-align: left; color: var(--muted); font-weight: 700; padding: 10px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.table td { padding: 10px 8px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+.table tr:hover td { background: var(--bg-soft); }
+.pub { font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+.pub-PUBLISHED { background: #ddf3e6; color: #11643a; }
+.pub-PENDING_APPROVAL { background: #fff1db; color: #8a4b00; }
+.pub-DRAFT { background: #eef2f7; color: #4a5568; }
+.btn-sm { min-height: 36px; padding: 6px 12px; font-size: 13px; border-radius: 10px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(7, 21, 43, 0.55); z-index: 50; display: flex; justify-content: flex-end; }
+.drawer { width: min(640px, 100vw); height: 100%; overflow-y: auto; background: var(--surface); padding: 24px; box-shadow: -20px 0 60px rgba(0, 0, 0, 0.3); }
+.check { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 14px; }
+.check input { width: 18px; height: 18px; }
+.switch { position: relative; width: 48px; height: 28px; border-radius: 999px; border: 0; cursor: pointer; padding: 0; background: #c9d8ea; transition: background 0.2s; flex: none; }
+.switch[aria-checked='true'] { background: var(--blue); }
+.switch span { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); transition: left 0.2s; }
+.switch[aria-checked='true'] span { left: 23px; }
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--navy); padding: 20px; }
+.login-card { width: min(420px, 100%); background: var(--surface); border-radius: 22px; padding: 32px; }
