@@ -5,6 +5,11 @@ node_modules/
 .env
 .env.*
 !.env.example
+!.env.prod.example
+
+# Production-only files generated on the VPS (never committed)
+nginx/active.conf
+certbot/
 
 # Builds
 dist/
