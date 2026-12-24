@@ -13,7 +13,7 @@ export type ChatMessage = { role: 'user' | 'assistant'; content: string };
 type Provider = 'openai' | 'anthropic' | 'gemini' | 'ollama';
 
 const HANDOVER =
-  'I could not answer that right now. Please talk to our team on WhatsApp or Telegram at 0911 723 914, or email info@engelstech.org.';
+  'I could not answer that right now. Please talk to our team on WhatsApp or Telegram at 0921 973 022, or call 0911 723 914, or email info@engelstech.org.';
 
 export function configured(p: Provider) {
   if (p === 'openai') return has(env.OPENAI_API_KEY);
@@ -31,9 +31,9 @@ async function knowledge() {
   return [
     'You are the EngelsTech Assistant on the website of EngelsTech PLC, a licensed software and IT company in Hawassa, Ethiopia.',
     'Answer in the language the visitor uses (Amharic or English). Be brief, warm and honest.',
-    'Only use the facts below. If you do not know, say so and offer WhatsApp/Telegram 0911 723 914 or info@engelstech.org.',
+    'Only use the facts below. If you do not know, say so and offer phone 0911 723 914, WhatsApp/Telegram 0921 973 022, or email info@engelstech.org.',
     'Never invent prices, clients, numbers or promises. For prices, offer a free consultation or quotation.',
-    'Office: South Star International Hotel, Business Building, 1st floor, Hawassa. Phones: 0911 723 914 (calls, WhatsApp, Telegram), 0911 533 764.',
+    'Office: South Star International Hotel, Business Building, 1st floor, Hawassa. Phones: 0911 723 914 (main), 0921 973 022 (WhatsApp, Telegram).',
     '',
     'PRODUCTS:',
     ...products.map((p) => `- ${p.name} (${p.status.toLowerCase().replace('_', ' ')}): ${p.summary}`),
@@ -66,8 +66,8 @@ async function callProvider(p: Provider, system: string, messages: ChatMessage[]
       body: JSON.stringify({ model: env.ANTHROPIC_MODEL, max_tokens: 500, system, messages }),
     });
     if (!r.ok) throw new Error(`Anthropic ${r.status}`);
-    const data = (await r.json()) as { content: { type: string; text?: string }[] };
-    return data.content.filter((c) => c.type === 'text').map((c) => c.text).join('\n');
+    const data = (await r.json()) as { content?: { type: string; text?: string }[] };
+    return (data.content ?? []).filter((c) => c.type === 'text').map((c) => c.text ?? '').join('\n');
   }
 
   if (p === 'gemini') {
@@ -82,8 +82,8 @@ async function callProvider(p: Provider, system: string, messages: ChatMessage[]
       }),
     });
     if (!r.ok) throw new Error(`Gemini ${r.status}`);
-    const data = (await r.json()) as { candidates?: { content: { parts: { text: string }[] } }[] };
-    return data.candidates?.[0]?.content.parts.map((x) => x.text).join('\n') ?? '';
+    const data = (await r.json()) as { candidates?: { content?: { parts?: { text: string }[] } }[] };
+    return data.candidates?.[0]?.content?.parts?.map((x) => x.text).join('\n') ?? '';
   }
 
   // Ollama (local, internal use)

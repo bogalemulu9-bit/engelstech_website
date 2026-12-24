@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import jwt from 'jsonwebtoken';
 import { env, has } from '../config/env.js';
 import { eq } from 'drizzle-orm';
 import { db, schema } from '../db/index.js';
@@ -100,11 +101,110 @@ export function chapaSignatureValid(rawBody: Buffer, signature?: string) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-/**
- * SantimPay requires a signed request (ES256 JWT with your merchant private key).
- * Implement it from SantimPay's official merchant documentation when the account is ready.
- * Until then it is clearly reported as "not set up" — never faked.
- */
-export async function startSantimPayment(): Promise<never> {
-  throw new HttpError(501, 'SantimPay is not set up yet.');
+// ─── SantimPay ───────────────────────────────────────────────
+
+/** Private key stored in .env as a single line with literal \n. Expand before use. */
+function santimPrivateKey() {
+  const raw = env.SANTIMPAY_PRIVATE_KEY!;
+  return raw.includes('\\n') ? raw.replace(/\\n/g, '\n') : raw;
+}
+
+function santimBase() {
+  return (env.SANTIMPAY_BASE_URL ?? 'https://services.santimpay.com/api/v1/gateway').replace(/\/$/, '');
+}
+
+export async function startSantimPayment(input: {
+  amount: number;
+  purpose: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+}) {
+  const enabled = await getEnabled();
+  if (!enabled.santimpay || !configured('santimpay'))
+    throw new HttpError(503, 'Online payment is not available yet. Please contact us.');
+
+  const txRef = `ET-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
+  await db.insert(schema.payments).values({
+    provider: 'santimpay',
+    txRef,
+    amount: input.amount.toFixed(2),
+    purpose: input.purpose,
+    payerEmail: input.email,
+    payerName: [input.firstName, input.lastName].filter(Boolean).join(' ') || null,
+    payerPhone: input.phone,
+  });
+
+  const token = jwt.sign(
+    {
+      merchant_id: env.SANTIMPAY_MERCHANT_ID,
+      amount: input.amount,
+      currency: 'ETB',
+      tx_ref: txRef,
+      description: input.purpose.slice(0, 100),
+      payer_name: [input.firstName, input.lastName].filter(Boolean).join(' ') || undefined,
+      payer_email: input.email,
+      payer_phone: input.phone,
+      cancel_url: `${env.CLIENT_URL}/payment/cancel?ref=${txRef}`,
+      success_url: `${env.CLIENT_URL}/payment/complete?ref=${txRef}`,
+      notify_url: `${env.CLIENT_URL}/api/payments/santimpay/webhook`,
+    },
+    santimPrivateKey(),
+    { algorithm: 'ES256' },
+  );
+
+  const r = await fetch(`${santimBase()}/payment/request`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token }),
+  });
+  const data = (await r.json().catch(() => ({}))) as { payment_url?: string; status?: string; message?: unknown };
+  if (!r.ok || !data.payment_url) {
+    throw new HttpError(502, 'Could not start the payment. Please try again or contact us.');
+  }
+  return { txRef, checkoutUrl: data.payment_url };
+}
+
+/** Asks SantimPay whether a payment succeeded, then updates our record. */
+export async function verifySantimPayment(txRef: string) {
+  const [payment] = await db.select().from(schema.payments).where(eq(schema.payments.txRef, txRef));
+  if (!payment) throw new HttpError(404, 'Payment not found.');
+  if (payment.status === 'SUCCESS') return payment;
+
+  const token = jwt.sign(
+    { merchant_id: env.SANTIMPAY_MERCHANT_ID, tx_ref: txRef },
+    santimPrivateKey(),
+    { algorithm: 'ES256' },
+  );
+  const r = await fetch(`${santimBase()}/payment/verify`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token }),
+  });
+  const data = (await r.json().catch(() => ({}))) as {
+    payment_status?: string; amount?: string; status?: string;
+  };
+  const paid = r.ok && data.payment_status === 'COMPLETED';
+  const amountMatches = paid && Number(data.amount) === Number(payment.amount);
+
+  const [updated] = await db
+    .update(schema.payments)
+    .set({
+      status: paid && amountMatches ? 'SUCCESS' : paid ? 'FAILED' : payment.status,
+      verifiedAt: paid && amountMatches ? new Date() : null,
+      raw: JSON.parse(JSON.stringify(data)),
+    })
+    .where(eq(schema.payments.txRef, txRef))
+    .returning();
+  return updated;
+}
+
+/** Checks the SantimPay webhook HMAC-SHA256 signature (if a webhook secret is configured). */
+export function santimSignatureValid(rawBody: Buffer, signature?: string) {
+  if (!has(env.SANTIMPAY_WEBHOOK_SECRET) || !signature) return false;
+  const expected = crypto.createHmac('sha256', env.SANTIMPAY_WEBHOOK_SECRET!).update(rawBody).digest('hex');
+  const a = Buffer.from(expected);
+  const b = Buffer.from(signature);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }

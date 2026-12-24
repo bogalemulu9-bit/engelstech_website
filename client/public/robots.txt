@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Keep the admin panel out of search indexes.
+Disallow: /admin/
+
+Sitemap: https://engelstech.org/sitemap.xml

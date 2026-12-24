@@ -19,6 +19,7 @@ const MAIN: Item[] = [
   ['/admin/content/articles', 'Insights articles', ['SOCIAL_MEDIA_MANAGER', 'CONTENT_EDITOR', 'GENERAL_MANAGER']],
 ];
 const SYSTEM: Item[] = [
+  ['/admin/settings', 'Website settings', ['GENERAL_MANAGER', 'SUPER_ADMIN']],
   ['/admin/users', 'Users and roles', ['SUPER_ADMIN']],
   ['/admin/integrations', 'Integrations', ['SUPER_ADMIN']],
   ['/admin/audit', 'Audit log', ['GENERAL_MANAGER']],
@@ -30,7 +31,7 @@ export function AdminLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => { setOpen(false); }, [pathname]);
 
   const show = (roles: Role[]) => roles.length === 0 || can(...roles);
   const link = ([to, label]: Item) => (

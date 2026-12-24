@@ -1,6 +1,7 @@
 import express, { Router } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
+import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -8,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { env, isProd } from './config/env.js';
 import { requireAuth } from './middleware/auth.js';
 import { errorHandler, notFound } from './middleware/errors.js';
+import { requestId } from './middleware/requestId.js';
+import { requestLogger } from './middleware/logger.js';
 import { publicRouter } from './routes/public.js';
 import { authRouter } from './routes/auth.js';
 import { paymentsRouter } from './routes/payments.js';
@@ -24,6 +27,10 @@ export function createApp() {
   // Behind Nginx on Hostinger: trust the first proxy so rate limits see the real visitor IP.
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
+
+  app.use(requestId);
+  app.use(requestLogger);
+  app.use(compression());
 
   app.use(
     helmet({
@@ -48,9 +55,15 @@ export function createApp() {
   app.use(express.json({ limit: '1mb' }));
 
   const api = Router();
+  const startTime = new Date();
   api.get('/health', async (_req, res) => {
     await db.execute(sql`select 1`);
-    res.json({ ok: true, time: new Date().toISOString() });
+    res.json({
+      ok: true,
+      time: new Date().toISOString(),
+      uptime: Math.floor((Date.now() - startTime.getTime()) / 1000),
+      env: env.NODE_ENV,
+    });
   });
   api.use('/public', publicRouter);
   api.use('/auth', authRouter);

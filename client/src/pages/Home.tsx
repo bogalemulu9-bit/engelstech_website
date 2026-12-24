@@ -1,97 +1,141 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Dots, Header } from '../components/Layout';
 import { Icon } from '../components/Icon';
 import { ErrorNote, IdeaCard, Loading, ProductCard, ProjectCard, SmallProductCard } from '../components/Cards';
+import { SignalPath } from '../components/SignalPath';
+import { AngelWings } from '../components/AngelWings';
+import { Particles } from '../components/Particles';
 import { useI18n } from '../i18n/I18n';
 import { api, useApi } from '../lib/api';
 import { useReducedMotion } from '../lib/theme';
 import { CONTACT } from '../lib/contact';
 import { CATEGORY_LABEL, type HomeData } from '../lib/types';
 import { AI_CAPS, INSIGHT_CATEGORIES, MARQUEE, SHOWROOM_DEMO, STATS, STEPS, TECH, VALUES, WHYS } from '../content/static';
+import { stagger } from '../lib/scroll';
 
 /* ─── Hero ───────────────────────────────────────────────── */
+
+const TRUST_ITEMS = [
+  'HIPAA-aligned health data',
+  'Ethiopian calendar & Amharic',
+  'Telebirr · CBE Birr ready',
+  'On-site support in Hawassa',
+] as const;
 
 function Hero() {
   const { t } = useI18n();
   const reduced = useReducedMotion();
-  const [word, setWord] = useState(0);
   const [tab, setTab] = useState(0);
   const [manual, setManual] = useState(false);
 
   useEffect(() => {
     if (reduced) return;
-    const a = setInterval(() => setWord((w) => (w + 1) % t.hero.words.length), 2400);
     const b = setInterval(() => !manual && setTab((x) => (x + 1) % SHOWROOM_DEMO.length), 5000);
-    return () => { clearInterval(a); clearInterval(b); };
-  }, [reduced, manual, t.hero.words.length]);
+    return () => clearInterval(b);
+  }, [reduced, manual]);
 
   const demo = SHOWROOM_DEMO[tab];
-  const path = 'M-20 820 C 380 840, 600 780, 700 640 S 820 170, 1460 110';
 
   return (
-    <section className="dark">
+    <section className="hero-section dark">
+      <Particles count={42} />
+      <div className="hero-wings-wrap" aria-hidden="true"><AngelWings /></div>
       <Dots id="dots-hero" />
-      <svg className="hero-lines" viewBox="0 0 1440 860" preserveAspectRatio="none" aria-hidden="true">
-        <path className="path-draw" d={path} fill="none" stroke="#1D89E4" strokeWidth="2" strokeOpacity="0.45" />
-        <path className="path-travel" d={path} fill="none" stroke="#9FD0FA" strokeWidth="3" strokeLinecap="round" />
-      </svg>
+      <div className="orb orb-1" aria-hidden="true" />
+      <div className="orb orb-2" aria-hidden="true" />
+      <div className="orb orb-3" aria-hidden="true" />
+      <SignalPath />
       <Header />
       <div className="wrap hero-grid">
-        <div style={{ minWidth: 0 }}>
-          <p className="eyebrow" style={{ display: 'flex', alignItems: 'center', gap: 10 }}><span className="live-dot" />{t.hero.eyebrow}</p>
-          <h1 className="h1" style={{ marginTop: 22 }}>
-            {t.hero.title} <span style={{ color: 'var(--blue)' }}>{t.hero.words[word]}</span>
-            <span className="caret" aria-hidden="true" />
+
+        <div className="hero-copy">
+          <p className="hero-eyebrow eyebrow">
+            <span className="live-dot" />{t.hero.eyebrow}
+          </p>
+
+          <h1 className="hero-title">
+            <span className="hero-line em">{t.hero.title}</span>
           </h1>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '8px 16px', marginTop: 26 }}>
-            <p lang="am" className="slogan-am">እንደ ተላከ መልአክ</p>
-            <p style={{ margin: 0, fontSize: 17, color: 'var(--tint)' }}>{t.hero.sloganEn}</p>
+
+          <div className="hero-slogan-badge">
+            <span lang="am" className="slogan-am">እንደ ተላከ መልአክ</span>
+            <span className="slogan-sep" aria-hidden="true"> — </span>
+            <span className="slogan-en">{t.hero.sloganEn}</span>
           </div>
-          <p className="lead" style={{ marginTop: 22, maxWidth: 560 }}>{t.hero.lead}</p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginTop: 34 }}>
-            <Link to="/products" className="btn btn-primary">{t.hero.explore} <span className="arrow" aria-hidden="true">→</span></Link>
+
+          <div className="hero-actions">
+            <Link to="/products" className="btn btn-primary">
+              {t.hero.explore} <span className="arrow" aria-hidden="true">→</span>
+            </Link>
             <Link to="/contact?type=DEMO" className="btn btn-ghost">{t.hero.demo}</Link>
+          </div>
+
+          <div className="hero-trust">
+            {TRUST_ITEMS.map((item) => (
+              <span key={item} className="hero-trust-item">
+                <span className="trust-check" aria-hidden="true">✓</span>
+                {item}
+              </span>
+            ))}
           </div>
         </div>
 
-        <div className="device">
-          <div className="chip" style={{ top: -20, left: -26 }}><span lang="am" style={{ width: 26, height: 26, borderRadius: 8, background: '#E3F0FC', color: '#1D6FB8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>ዓ</span> Ethiopian calendar</div>
-          <div className="chip" style={{ top: '42%', right: -28, animationDelay: '-1.6s' }}><span className="live-dot" /> Telebirr · CBE Birr ready</div>
-          <div className="chip" style={{ bottom: -22, left: '14%', animationDelay: '-3.2s' }}><span lang="am">አማርኛ</span> / English</div>
-          <div className="device-frame">
-            <div className="device-bar">
-              <div className="traffic" aria-hidden="true"><span style={{ background: '#FF6B6B' }} /><span style={{ background: '#FFC24B' }} /><span style={{ background: '#34D399' }} /></div>
-              <div className="tabs" role="tablist" aria-label="Choose a product">
-                {SHOWROOM_DEMO.map((d, i) => (
-                  <button key={d.label} role="tab" aria-selected={i === tab} onClick={() => { setTab(i); setManual(true); }}>{d.label}</button>
-                ))}
-              </div>
+        <div className="device-wrap">
+          <div className="device-glow" aria-hidden="true" />
+          <div className="device">
+            <div className="chip" style={{ top: -20, left: -26 }}>
+              <span className="chip-icon-am" lang="am" aria-hidden="true">ዓ</span>
+              Ethiopian calendar
             </div>
-            <div className="screen">
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-                <div><p className="kicker">{demo.kicker}</p><p className="title">{demo.title}</p></div>
-                <span className="sample-pill">{t.common.sample}</span>
-              </div>
-              <div className="kpis">
-                {demo.kpis.map(([l, v]) => <div className="kpi" key={l}><p>{l}</p><strong>{v}</strong></div>)}
-              </div>
-              <div className="screen-row">
-                <div className="panel">
-                  <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: '#4A5568' }}>{demo.chart}</p>
-                  <div className="bars" key={tab}>
-                    {demo.bars.map((h, i) => (
-                      <span key={i} className={i === demo.bars.length - 2 ? 'hi' : ''} style={{ height: `${h}%`, animationDelay: `${i * 0.06}s` }} />
-                    ))}
-                  </div>
+            <div className="chip" style={{ top: '42%', right: -28, animationDelay: '-1.6s' }}>
+              <span className="live-dot" /> Telebirr · CBE Birr ready
+            </div>
+            <div className="chip" style={{ bottom: -22, left: '14%', animationDelay: '-3.2s' }}>
+              <span lang="am">አማርኛ</span> / English
+            </div>
+            <div className="chip" style={{ top: '72%', right: -34, animationDelay: '-4.0s' }}>
+              <span className="live-dot" style={{ background: 'var(--gold)' }} /> 5 facilities live
+            </div>
+            <div className="device-frame">
+              <div className="device-bar">
+                <div className="traffic" aria-hidden="true">
+                  <span style={{ background: '#FF6B6B' }} />
+                  <span style={{ background: '#FFC24B' }} />
+                  <span style={{ background: '#34D399' }} />
                 </div>
-                <div className="panel" style={{ padding: '4px 12px' }}>
-                  {demo.rows.map(([a, c]) => <div className="act-row" key={a}><b>{a}</b><span>{c}</span></div>)}
+                <div className="tabs" role="tablist" aria-label="Choose a product">
+                  {SHOWROOM_DEMO.map((d, i) => (
+                    <button key={d.label} role="tab" aria-selected={i === tab} onClick={() => { setTab(i); setManual(true); }}>{d.label}</button>
+                  ))}
+                </div>
+              </div>
+              <div className="screen">
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                  <div><p className="kicker">{demo.kicker}</p><p className="title">{demo.title}</p></div>
+                  <span className="sample-pill">{t.common.sample}</span>
+                </div>
+                <div className="kpis">
+                  {demo.kpis.map(([l, v]) => <div className="kpi" key={l}><p>{l}</p><strong>{v}</strong></div>)}
+                </div>
+                <div className="screen-row">
+                  <div className="panel">
+                    <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: '#4A5568' }}>{demo.chart}</p>
+                    <div className="bars" key={tab}>
+                      {demo.bars.map((h, i) => (
+                        <span key={i} className={i === demo.bars.length - 2 ? 'hi' : ''} style={{ height: `${h}%`, animationDelay: `${i * 0.06}s` }} />
+                      ))}
+                    </div>
+                  </div>
+                  <div className="panel" style={{ padding: '4px 12px' }}>
+                    {demo.rows.map(([a, c]) => <div className="act-row" key={a}><b>{a}</b><span>{c}</span></div>)}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
+
       </div>
     </section>
   );
@@ -118,18 +162,34 @@ function useCountUp(target: number, run: boolean) {
 
 function Stats({ projectCount }: { projectCount: number }) {
   const { t } = useI18n();
-  const run = !useReducedMotion();
+  const reduced = useReducedMotion();
+  const ref = useRef<HTMLElement>(null);
+  const [run, setRun] = useState(false);
+
+  useEffect(() => {
+    if (reduced) { setRun(true); return; }
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { setRun(true); io.disconnect(); } },
+      { threshold: 0.3 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reduced]);
+
   const items = [
     [useCountUp(STATS.years, run), '+', t.stats.years],
     [useCountUp(STATS.healthFacilities, run), '', t.stats.health],
     [useCountUp(projectCount, run), '', t.stats.projects],
     [useCountUp(STATS.industries, run), '', t.stats.industries],
   ] as const;
+
   return (
-    <section className="bg-soft" style={{ borderBottom: '1px solid var(--line)' }}>
+    <section ref={ref} className="bg-soft">
       <div className="wrap stats">
         {items.map(([n, plus, label], i) => (
-          <div className="stat reveal" key={i}>
+          <div className="stat reveal" key={i} style={stagger(i, 0.1)}>
             <strong>{n}{plus}{i === 0 && <small> yrs</small>}</strong>
             <p>{label}</p>
           </div>
@@ -175,27 +235,33 @@ export default function Home() {
           <Stats projectCount={data.stats.projectCount} />
 
           {/* Product showroom */}
-          <section className="wrap section" id="products">
-            <div className="section-head reveal">
-              <div><p className="eyebrow">{t.sections.showroom}</p><h2 className="h2">{t.sections.showroomTitle}</h2></div>
-              <Link to="/portfolio" className="more">{t.sections.allProjects} →</Link>
-            </div>
-            <div role="group" aria-label="Filter products" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 30 }}>
-              {cats.map((c) => (
-                <button key={c} className="filter" aria-pressed={cat === c} onClick={() => setCat(c)}>
-                  {c === 'all' ? t.common.all : CATEGORY_LABEL[c] ?? c}
-                </button>
-              ))}
-            </div>
-            <div className="grid-2" style={{ gap: 24, marginTop: 28 }}>
-              {featured.filter((p) => cat === 'all' || p.category === cat).map((p) => <ProductCard key={p.id} p={p} />)}
-            </div>
-            {more.length > 0 && (
-              <div style={{ marginTop: 48 }}>
-                <h3 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>{t.sections.moreProducts}</h3>
-                <div className="grid-3" style={{ marginTop: 20 }}>{more.map((p) => <SmallProductCard key={p.id} p={p} />)}</div>
+          <section className="prods-dark-band" id="products">
+            <div className="wrap">
+              <div className="section-head reveal">
+                <div><p className="eyebrow">{t.sections.showroom}</p><h2 className="h2">{t.sections.showroomTitle}</h2></div>
+                <Link to="/products" className="more">{t.sections.allProjects} →</Link>
               </div>
-            )}
+              <div className="filter-bar" role="group" aria-label="Filter products">
+                {cats.map((c) => (
+                  <button key={c} className="filter" aria-pressed={cat === c} onClick={() => setCat(c)}>
+                    {c === 'all' ? t.common.all : CATEGORY_LABEL[c] ?? c}
+                  </button>
+                ))}
+              </div>
+              <div className="pcard-grid" style={{ marginTop: 32 }}>
+                {featured.filter((p) => cat === 'all' || p.category === cat).map((p, i) => (
+                  <div key={p.id} className="reveal" style={stagger(i)}><ProductCard p={p} /></div>
+                ))}
+              </div>
+              {more.length > 0 && (
+                <div style={{ marginTop: 56 }}>
+                  <h3 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>{t.sections.moreProducts}</h3>
+                  <div className="grid-3" style={{ marginTop: 24 }}>
+                    {more.map((p, i) => <div key={p.id} className="reveal" style={stagger(i)}><SmallProductCard p={p} /></div>)}
+                  </div>
+                </div>
+              )}
+            </div>
           </section>
 
           {/* Services bento */}
@@ -215,20 +281,21 @@ export default function Home() {
                     <h3 style={{ marginTop: 20, fontSize: 'clamp(24px, 2.4vw, 30px)' }}>{core.title}</h3>
                     <p style={{ maxWidth: 480 }}>{core.body}</p>
                     <div className="terminal" style={{ marginTop: 'auto' }} aria-hidden="true">
-                      <div><span className="ps">$</span> engelstech new --client "Your company"</div>
-                      <div><span className="ok">✓</span> Requirements understood</div>
-                      <div><span className="ok">✓</span> Design approved by you</div>
-                      <div><span className="ok">✓</span> Built in Amharic and English</div>
-                      <div><span className="ok">✓</span> Telebirr and CBE Birr connected</div>
-                      <div><span className="ps">$</span> deploy --support yearly<span className="caret" style={{ height: 14, width: 8 }} /></div>
+                      <div className="terminal-line"><span className="ps">$</span> engelstech new --client "Your company"</div>
+                      <div className="terminal-line"><span className="ok">✓</span> Requirements understood</div>
+                      <div className="terminal-line"><span className="ok">✓</span> Design approved by you</div>
+                      <div className="terminal-line"><span className="ok">✓</span> Built in Amharic and English</div>
+                      <div className="terminal-line"><span className="ok">✓</span> Telebirr and CBE Birr connected</div>
+                      <div className="terminal-line"><span className="ps">$</span> deploy --support yearly<span className="caret" style={{ height: 14, width: 8 }} /></div>
                     </div>
                   </Link>
                 )}
-                {services.map((s) => (
-                  <Link to="/services" className="card reveal" key={s.id} style={{ padding: 24 }}>
+                {services.map((s, i) => (
+                  <Link to="/services" className="card reveal" key={s.id} style={{ padding: 24, ...stagger(i + 1) }}>
                     <div className="icon-tile"><Icon name={s.icon} /></div>
                     <h3 style={{ marginTop: 16, fontSize: 19 }}>{s.title}</h3>
                     <p style={{ fontSize: 14 }}>{s.body}</p>
+                    <span className="service-arrow" aria-hidden="true">→</span>
                   </Link>
                 ))}
               </div>
@@ -255,7 +322,9 @@ export default function Home() {
 
           {/* AI & Innovation */}
           <section className="dark" id="ai">
+            <div className="ai-wings-wrap" aria-hidden="true"><AngelWings /></div>
             <Dots id="dots-ai" />
+            <SignalPath />
             <div className="wrap section" style={{ position: 'relative' }}>
               <div className="split">
                 <div className="reveal" style={{ minWidth: 0 }}>
@@ -263,8 +332,8 @@ export default function Home() {
                   <h2 className="h2">{t.sections.aiTitle}</h2>
                   <p className="lead" style={{ marginTop: 18 }}>{t.sections.aiLead}</p>
                   <div style={{ display: 'grid', gap: 14, marginTop: 28 }}>
-                    {AI_CAPS.map(([icon, title, body]) => (
-                      <div className="ai-cap" key={title}>
+                    {AI_CAPS.map(([icon, title, body], i) => (
+                      <div className="ai-cap ai-cap-item" key={title} style={stagger(i, 0.1)}>
                         <div className="icon-tile"><Icon name={icon} size={20} /></div>
                         <div><b>{title}</b><p>{body}</p></div>
                       </div>
@@ -307,8 +376,8 @@ export default function Home() {
           <section className="wrap section" id="industries">
             <div className="reveal" style={{ maxWidth: 760 }}><p className="eyebrow">{t.sections.industries}</p><h2 className="h2">{t.sections.industriesTitle}</h2></div>
             <div className="grid-3" style={{ marginTop: 44 }}>
-              {data.industries.map((ind) => (
-                <div className="card card-row reveal" key={ind.id} style={{ padding: 22 }}>
+              {data.industries.map((ind, i) => (
+                <div className="card card-row reveal" key={ind.id} style={{ padding: 22, ...stagger(i) }}>
                   <div className="icon-tile"><Icon name={ind.icon} /></div>
                   <div><h3 style={{ fontSize: 17 }}>{ind.name}</h3><p style={{ fontSize: 14 }}>{ind.body}</p></div>
                 </div>
@@ -324,7 +393,9 @@ export default function Home() {
                   <div><p className="eyebrow">{t.sections.projects}</p><h2 className="h2">{t.sections.projectsTitle}</h2></div>
                   <Link to="/portfolio" className="more">{t.sections.portfolio} →</Link>
                 </div>
-                <div className="grid-3" style={{ marginTop: 44 }}>{data.projects.map((p) => <ProjectCard key={p.id} p={p} />)}</div>
+                <div className="grid-3" style={{ marginTop: 44 }}>
+              {data.projects.map((p, i) => <div key={p.id} className="reveal" style={stagger(i)}><ProjectCard p={p} /></div>)}
+            </div>
               </div>
             </section>
           )}
@@ -333,8 +404,8 @@ export default function Home() {
           <section className="wrap section">
             <div className="reveal" style={{ maxWidth: 760 }}><p className="eyebrow">{t.sections.tech}</p><h2 className="h2">{t.sections.techTitle}</h2></div>
             <div className="grid-4" style={{ marginTop: 44, gap: 16 }}>
-              {TECH.map(([group, items]) => (
-                <div className="card hover reveal" key={group} style={{ padding: 22 }}>
+              {TECH.map(([group, items], i) => (
+                <div className="card hover reveal" key={group} style={{ padding: 22, ...stagger(i) }}>
                   <p className="eyebrow">{group}</p>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
                     {items.map((x) => <span className="pill" key={x}>{x}</span>)}
@@ -352,8 +423,8 @@ export default function Home() {
             <div className="reveal" style={{ maxWidth: 760 }}><p className="eyebrow">{t.sections.why}</p><h2 className="h2">{t.sections.whyTitle}</h2></div>
             <div className="grid-3" style={{ marginTop: 44 }}>
               {WHYS.map(([title, body], i) => (
-                <div className="card reveal" key={title}>
-                  <p style={{ margin: 0, fontSize: 40, fontWeight: 800, color: 'var(--tint)', lineHeight: 1 }}>0{i + 1}</p>
+                <div className="card reveal" key={title} style={stagger(i)}>
+                  <p className="why-num text-gradient-dark">0{i + 1}</p>
                   <h3 style={{ marginTop: 12, fontSize: 19 }}>{title}</h3>
                   <p>{body}</p>
                 </div>
@@ -437,12 +508,17 @@ export function Story() {
           <h2 className="h2">{t.sections.storyTitle}</h2>
           <p className="lead" style={{ marginTop: 22 }}>{t.sections.storyBody}</p>
         </div>
-        <div className="card reveal" style={{ padding: 'clamp(24px, 3vw, 40px)', boxShadow: 'var(--shadow)' }}>
-          <p lang="am" style={{ margin: 0, fontSize: 18, lineHeight: 1.9, color: 'var(--ink)' }}>
+        <div className="story-dark-card reveal">
+          <p lang="am">
             መልአክ የተላከውን መልእክት ሳይለውጥ፣ ሳይዘገይ፣ በታማኝነት እንደሚያደርስ፣ ኤንጅልስቴክም የድርጅትዎን ስራ ከወረቀትና ከእጅ ስራ ወደ ታማኝ እና አስተማማኝ ዲጂታል ሲስተም ያደርሳል።
           </p>
-          <div className="grid-2" style={{ gap: 10, marginTop: 24 }}>
-            {VALUES.map(([am, en]) => <div className="value-tile" key={en}><b lang="am">{am}</b><span>{en}</span></div>)}
+          <div className="grid-2" style={{ gap: 10, marginTop: 28 }}>
+            {VALUES.map(([am, en], i) => (
+              <div className="value-tile" key={en} style={stagger(i, 0.08)}>
+                <b lang="am">{am}</b>
+                <span>{en}</span>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -456,6 +532,10 @@ export function CtaBand() {
     <>
       <section className="wrap" style={{ paddingBottom: 32 }}>
         <div className="cta reveal">
+          <Particles count={28} style={{ borderRadius: '28px' }} />
+          <div className="cta-wings-wrap" aria-hidden="true"><AngelWings /></div>
+          <div className="cta-orb cta-orb-1" aria-hidden="true" />
+          <div className="cta-orb cta-orb-2" aria-hidden="true" />
           <svg aria-hidden="true" width="100%" height="100%" style={{ position: 'absolute', inset: 0 }}>
             <defs><pattern id="et-tibeb" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M22 4L40 22L22 40L4 22Z" fill="none" stroke="#fff" strokeOpacity="0.12" strokeWidth="1.5" /><circle cx="22" cy="22" r="3" fill="#fff" fillOpacity="0.12" /></pattern></defs>
             <rect width="100%" height="100%" fill="url(#et-tibeb)" />
@@ -472,10 +552,14 @@ export function CtaBand() {
         </div>
       </section>
       <section className="wrap" style={{ paddingBottom: 'clamp(64px, 9vw, 112px)' }}>
-        <div className="card reveal" style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center', justifyContent: 'space-between' }}>
+        <div className="card careers-card reveal" style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center', justifyContent: 'space-between' }}>
           <div className="card-row" style={{ flex: '1 1 380px', minWidth: 0, alignItems: 'center' }}>
             <div className="icon-tile"><Icon name="briefcase" /></div>
-            <div><h3>Careers at EngelsTech</h3><p style={{ marginTop: 4 }}>Vacancies, internships and a graduate program for young Ethiopian developers.</p></div>
+            <div>
+              <span className="badge-gold" style={{ marginBottom: 8, display: 'inline-block' }}>We're hiring</span>
+              <h3 style={{ margin: 0 }}>Careers at EngelsTech</h3>
+              <p style={{ marginTop: 4 }}>Vacancies, internships and a graduate program for young Ethiopian developers.</p>
+            </div>
           </div>
           <Link to="/careers" className="btn btn-navy">Submit your CV <span className="arrow" aria-hidden="true">→</span></Link>
         </div>

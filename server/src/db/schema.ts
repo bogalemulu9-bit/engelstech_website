@@ -201,7 +201,10 @@ export const leads = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index('leads_status_idx').on(t.status, t.createdAt)],
+  (t) => [
+    index('leads_status_idx').on(t.status, t.createdAt),
+    index('leads_assigned_idx').on(t.assignedToId),
+  ],
 );
 
 export const subscribers = pgTable('subscribers', {

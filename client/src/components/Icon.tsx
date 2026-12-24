@@ -16,6 +16,8 @@ const PATHS: Record<string, string> = {
   card: 'M2 6h20v12H2zM2 10h20M6 15h4',
   gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12h2M3 12h2M12 3v2M12 19v2M17 7l1.5-1.5M5.5 18.5L7 17M17 17l1.5 1.5M5.5 5.5L7 7',
   bank: 'M3 9l9-6 9 6M5 9v9M10 9v9M14 9v9M19 9v9M3 21h18',
+  hospital: 'M3 21V7l9-4 9 4v14M9 21v-6h6v6M11 10h2M12 9v4',
+  micro: 'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 19v3M8 22h8',
   heart: 'M12 21s-8-5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 6-8 11-8 11zM9 11h6M12 8v6',
   school: 'M2 8l10-5 10 5-10 5zM6 10v6c3 2 9 2 12 0v-6',
   gov: 'M4 21h16M6 18V10M10 18V10M14 18V10M18 18V10M3 10l9-6 9 6z',

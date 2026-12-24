@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api, useApi } from '../lib/api';
 import { useAuth } from './auth';
@@ -62,9 +62,11 @@ type Lead = {
   organization: string | null; subject: string | null; message: string; notes: string | null; source: string | null; createdAt: string;
 };
 
+type Paged<T> = { data: T[]; total: number; page: number; limit: number };
+
 export function LeadsScreen() {
   const [status, setStatus] = useState('');
-  const { data, error, reload } = useApi<Lead[]>(`/admin/leads${status ? `?status=${status}` : ''}`);
+  const { data, error, reload } = useApi<Paged<Lead>>(`/admin/leads${status ? `?status=${status}` : ''}`);
   const [open, setOpen] = useState<string | null>(null);
 
   async function update(id: string, body: Record<string, unknown>) {
@@ -82,7 +84,7 @@ export function LeadsScreen() {
       </div>
       {error && <p className="notice err">{error}</p>}
       <div style={{ display: 'grid', gap: 12 }}>
-        {data?.map((l) => (
+        {data?.data.map((l) => (
           <div className="panel-box" key={l.id}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
@@ -107,7 +109,7 @@ export function LeadsScreen() {
             )}
           </div>
         ))}
-        {data?.length === 0 && <p>No requests here.</p>}
+        {data?.data.length === 0 && <p>No requests here.</p>}
       </div>
     </>
   );
@@ -299,7 +301,7 @@ export function IntegrationsScreen() {
 type Log = { id: string; action: string; entity: string; entityId: string | null; userName: string | null; details: unknown; createdAt: string; ip: string | null };
 
 export function AuditScreen() {
-  const { data, error } = useApi<Log[]>('/admin/audit');
+  const { data, error } = useApi<Paged<Log>>('/admin/audit');
   return (
     <>
       <h1 style={{ margin: '0 0 16px', fontSize: 28 }}>Audit log</h1>
@@ -308,7 +310,7 @@ export function AuditScreen() {
         <table className="table">
           <thead><tr><th>When</th><th>Who</th><th>Action</th><th>What</th><th>Details</th></tr></thead>
           <tbody>
-            {data?.map((l) => (
+            {data?.data.map((l) => (
               <tr key={l.id}>
                 <td>{fmt(l.createdAt)}</td><td>{l.userName ?? '—'}</td><td><b>{l.action}</b></td><td>{l.entity}</td>
                 <td style={{ fontSize: 12, color: 'var(--muted)', maxWidth: 360, wordBreak: 'break-word' }}>{l.details ? JSON.stringify(l.details) : ''}</td>
@@ -317,6 +319,59 @@ export function AuditScreen() {
           </tbody>
         </table>
       </div>
+    </>
+  );
+}
+
+/* ─── Website settings / social links ────────────────── */
+
+const SOCIAL_PLATFORMS = ['Facebook', 'Instagram', 'LinkedIn', 'YouTube', 'Twitter', 'TikTok', 'Telegram', 'WhatsApp'] as const;
+
+export function SocialLinksScreen() {
+  const { data, error, reload } = useApi<{ social: Record<string, string> }>('/admin/settings/social');
+  const [form, setForm] = useState<Record<string, string>>({});
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    if (data?.social) setForm(data.social);
+  }, [data]);
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    try {
+      await api('/admin/settings/social', { method: 'PUT', body: form });
+      setMsg({ ok: true, text: 'Social links saved. The footer will update immediately.' });
+      void reload();
+    } catch (err) {
+      setMsg({ ok: false, text: (err as Error).message });
+    }
+  }
+
+  return (
+    <>
+      <h1 style={{ margin: '0 0 6px', fontSize: 28 }}>Website settings</h1>
+      <p style={{ margin: '0 0 24px', color: 'var(--muted)' }}>Social media links appear in the website footer. Leave a field empty to hide that platform.</p>
+      {error && <p className="notice err">{error}</p>}
+      <form className="panel-box form" style={{ maxWidth: 640 }} onSubmit={save}>
+        <h2 style={{ margin: 0, fontSize: 18 }}>Social media links</h2>
+        <div className="grid-2" style={{ gap: 12 }}>
+          {SOCIAL_PLATFORMS.map((p) => (
+            <div className="field" key={p}>
+              <label htmlFor={`social-${p}`}>{p}</label>
+              <input
+                id={`social-${p}`}
+                className="input"
+                type="url"
+                placeholder={`https://${p.toLowerCase()}.com/engelstech`}
+                value={form[p] ?? ''}
+                onChange={(e) => setForm((f) => ({ ...f, [p]: e.target.value }))}
+              />
+            </div>
+          ))}
+        </div>
+        {msg && <div className={`notice ${msg.ok ? 'ok' : 'err'}`}>{msg.text}</div>}
+        <button className="btn btn-primary" style={{ justifySelf: 'start' }}>Save links</button>
+      </form>
     </>
   );
 }

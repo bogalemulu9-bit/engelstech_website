@@ -12,6 +12,9 @@ export const publicRouter = Router();
 
 const { products, projects, services, industries, ideas, articles, leads, subscribers, users } = schema;
 
+/** Cache-Control for public read-only endpoints: 60 s private, stale-while-revalidate 30 s. */
+const CACHE_PUBLIC = 'private, max-age=60, stale-while-revalidate=30';
+
 /** Everything the home page needs, in one request. */
 publicRouter.get(
   '/home',
@@ -25,6 +28,7 @@ publicRouter.get(
       db.select().from(articles).where(eq(articles.publish, 'PUBLISHED')).orderBy(desc(articles.publishedAt)).limit(3),
       db.select({ n: count() }).from(projects).where(eq(projects.publish, 'PUBLISHED')),
     ]);
+    res.setHeader('Cache-Control', CACHE_PUBLIC);
     res.json({ products: p, projects: pr, services: s, industries: ind, ideas: id, articles: ar, stats: { projectCount: pc.n } });
   }),
 );
@@ -32,7 +36,9 @@ publicRouter.get(
 publicRouter.get(
   '/products',
   asyncHandler(async (_req, res) => {
-    res.json(await db.select().from(products).where(eq(products.publish, 'PUBLISHED')).orderBy(asc(products.sortOrder)));
+    const rows = await db.select().from(products).where(eq(products.publish, 'PUBLISHED')).orderBy(asc(products.sortOrder)).limit(100);
+    res.setHeader('Cache-Control', CACHE_PUBLIC);
+    res.json(rows);
   }),
 );
 
@@ -44,21 +50,32 @@ publicRouter.get(
       .from(products)
       .where(and(eq(products.publish, 'PUBLISHED'), eq(products.slug, String(req.params.slug))));
     if (!item) throw new HttpError(404, 'Product not found.');
+    res.setHeader('Cache-Control', CACHE_PUBLIC);
     res.json(item);
   }),
 );
 
+const PROJECT_CATEGORIES = ['healthcare', 'finance', 'websites', 'pos', 'digital', 'education'] as const;
+const ARTICLE_CATEGORIES = [
+  'Software and Innovation', 'Artificial Intelligence', 'Digital Transformation',
+  'Cybersecurity', 'IT Infrastructure and Networking', 'Cloud and Hosting',
+  'FinTech and Digital Banking', 'Healthcare Technology', 'Business Technology',
+  'Technology Guides and Tutorials',
+] as const;
+
 publicRouter.get(
   '/projects',
   asyncHandler(async (req, res) => {
-    const category = typeof req.query.category === 'string' && req.query.category !== 'all' ? req.query.category : undefined;
-    res.json(
-      await db
-        .select()
-        .from(projects)
-        .where(and(eq(projects.publish, 'PUBLISHED'), category ? eq(projects.category, category) : undefined))
-        .orderBy(asc(projects.sortOrder)),
-    );
+    const rawCat = typeof req.query.category === 'string' ? req.query.category : 'all';
+    const category = (PROJECT_CATEGORIES as readonly string[]).includes(rawCat) ? rawCat : undefined;
+    const rows = await db
+      .select()
+      .from(projects)
+      .where(and(eq(projects.publish, 'PUBLISHED'), category ? eq(projects.category, category) : undefined))
+      .orderBy(asc(projects.sortOrder))
+      .limit(100);
+    res.setHeader('Cache-Control', CACHE_PUBLIC);
+    res.json(rows);
   }),
 );
 
@@ -70,6 +87,7 @@ publicRouter.get(
       .from(projects)
       .where(and(eq(projects.publish, 'PUBLISHED'), eq(projects.slug, String(req.params.slug))));
     if (!item) throw new HttpError(404, 'Project not found.');
+    res.setHeader('Cache-Control', CACHE_PUBLIC);
     res.json(item);
   }),
 );
@@ -77,33 +95,42 @@ publicRouter.get(
 publicRouter.get(
   '/services',
   asyncHandler(async (_req, res) => {
-    res.json(await db.select().from(services).where(eq(services.publish, 'PUBLISHED')).orderBy(asc(services.sortOrder)));
+    const rows = await db.select().from(services).where(eq(services.publish, 'PUBLISHED')).orderBy(asc(services.sortOrder)).limit(100);
+    res.setHeader('Cache-Control', CACHE_PUBLIC);
+    res.json(rows);
   }),
 );
 
 publicRouter.get(
   '/industries',
   asyncHandler(async (_req, res) => {
-    res.json(await db.select().from(industries).where(eq(industries.publish, 'PUBLISHED')).orderBy(asc(industries.sortOrder)));
+    const rows = await db.select().from(industries).where(eq(industries.publish, 'PUBLISHED')).orderBy(asc(industries.sortOrder)).limit(50);
+    res.setHeader('Cache-Control', CACHE_PUBLIC);
+    res.json(rows);
   }),
 );
 
 publicRouter.get(
   '/ideas',
   asyncHandler(async (_req, res) => {
-    res.json(await db.select().from(ideas).where(eq(ideas.publish, 'PUBLISHED')).orderBy(asc(ideas.sortOrder)));
+    const rows = await db.select().from(ideas).where(eq(ideas.publish, 'PUBLISHED')).orderBy(asc(ideas.sortOrder)).limit(50);
+    res.setHeader('Cache-Control', CACHE_PUBLIC);
+    res.json(rows);
   }),
 );
 
 publicRouter.get(
   '/articles',
   asyncHandler(async (req, res) => {
-    const category = typeof req.query.category === 'string' ? req.query.category : undefined;
+    const rawCat = typeof req.query.category === 'string' ? req.query.category : undefined;
+    const category = rawCat && (ARTICLE_CATEGORIES as readonly string[]).includes(rawCat) ? rawCat : undefined;
     res.json(
       await db
         .select({
           id: articles.id, slug: articles.slug, title: articles.title, category: articles.category,
-          excerpt: articles.excerpt, coverUrl: articles.coverUrl, publishedAt: articles.publishedAt,
+          excerpt: articles.excerpt, body: articles.body, coverUrl: articles.coverUrl,
+          publishedAt: articles.publishedAt,
+          publish: articles.publish, createdAt: articles.createdAt, updatedAt: articles.updatedAt,
         })
         .from(articles)
         .where(and(eq(articles.publish, 'PUBLISHED'), category ? eq(articles.category, category) : undefined))
@@ -122,6 +149,14 @@ publicRouter.get(
       .where(and(eq(articles.publish, 'PUBLISHED'), eq(articles.slug, String(req.params.slug))));
     if (!row) throw new HttpError(404, 'Article not found.');
     res.json({ ...row.article, authorName: row.authorName });
+  }),
+);
+
+publicRouter.get(
+  '/social',
+  asyncHandler(async (_req, res) => {
+    const [row] = await db.select().from(schema.settings).where(eq(schema.settings.key, 'social_links'));
+    res.json((row?.value as Record<string, string>) ?? {});
   }),
 );
 
@@ -176,6 +211,17 @@ publicRouter.post(
     const { email } = z.object({ email: z.string().trim().toLowerCase().email('Please enter a valid email') }).parse(req.body);
     await db.insert(subscribers).values({ email }).onConflictDoUpdate({ target: subscribers.email, set: { active: true } });
     res.status(201).json({ ok: true });
+  }),
+);
+
+publicRouter.post(
+  '/unsubscribe',
+  formLimiter,
+  asyncHandler(async (req, res) => {
+    const { email } = z.object({ email: z.string().trim().toLowerCase().email('Please enter a valid email') }).parse(req.body);
+    await db.update(subscribers).set({ active: false }).where(eq(subscribers.email, email));
+    // Always return success so email addresses cannot be enumerated.
+    res.json({ ok: true });
   }),
 );
 

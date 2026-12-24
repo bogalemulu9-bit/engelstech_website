@@ -22,7 +22,7 @@ const schema = z.object({
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_MODEL: z.string().default('gpt-4o-mini'),
   ANTHROPIC_API_KEY: z.string().optional(),
-  ANTHROPIC_MODEL: z.string().default('claude-sonnet-4-5'),
+  ANTHROPIC_MODEL: z.string().default('claude-haiku-4-5-20251001'),
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_MODEL: z.string().default('gemini-2.0-flash'),
   OLLAMA_URL: z.string().optional(),
@@ -42,6 +42,7 @@ const schema = z.object({
   SANTIMPAY_MERCHANT_ID: z.string().optional(),
   SANTIMPAY_PRIVATE_KEY: z.string().optional(),
   SANTIMPAY_BASE_URL: z.string().optional(),
+  SANTIMPAY_WEBHOOK_SECRET: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);

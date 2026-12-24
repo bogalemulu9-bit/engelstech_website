@@ -7,6 +7,7 @@ export type Role =
   | 'ACADEMY_MANAGER' | 'SALES_MANAGER' | 'SUPPORT_MANAGER' | 'SUPPORT_AGENT' | 'TECHNICAL_TEAM';
 
 type Base = { id: string; slug: string; sortOrder: number; publish: Publish; createdAt: string; updatedAt: string };
+type BaseNoSort = Omit<Base, 'sortOrder'>;
 
 export type Product = Base & {
   name: string; category: string; status: Delivery; summary: string; description: string;
@@ -20,7 +21,7 @@ export type Project = Base & {
 export type Service = Base & { title: string; body: string; icon: string; core: boolean };
 export type Industry = Base & { name: string; body: string; icon: string };
 export type Idea = Base & { name: string; stage: string; problem: string; idea: string };
-export type Article = Base & {
+export type Article = BaseNoSort & {
   title: string; category: string; excerpt: string; body: string; coverUrl: string | null;
   publishedAt: string | null; authorName?: string | null;
 };

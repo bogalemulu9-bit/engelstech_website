@@ -1,0 +1,1 @@
+CREATE INDEX "leads_assigned_idx" ON "leads" USING btree ("assigned_to_id");

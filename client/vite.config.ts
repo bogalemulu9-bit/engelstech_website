@@ -11,5 +11,15 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    // Warn when any chunk exceeds 500 kB (gzipped target is well below this).
+    chunkSizeWarningLimit: 500,
+    rollupOptions: {
+      output: {
+        // Separate vendor chunks so the browser can cache them independently.
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+        },
+      },
+    },
   },
 });

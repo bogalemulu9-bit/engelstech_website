@@ -14,6 +14,9 @@ const { users } = schema;
 // 10 sign-in attempts per 15 minutes per IP address.
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
 
+// 5 password-change attempts per 15 minutes — requires a valid session but still limits bcrypt work.
+const changePasswordLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false });
+
 authRouter.post(
   '/login',
   loginLimiter,
@@ -46,6 +49,7 @@ authRouter.get('/me', requireAuth, (req, res) => {
 authRouter.post(
   '/change-password',
   requireAuth,
+  changePasswordLimiter,
   asyncHandler(async (req, res) => {
     const { current, next } = z
       .object({ current: z.string().min(1), next: z.string().min(10, 'Use at least 10 characters') })

@@ -18,10 +18,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    api<User>('/auth/me')
+    const controller = new AbortController();
+    api<User>('/auth/me', { signal: controller.signal })
       .then(setUser)
       .catch(() => setUser(null))
       .finally(() => setChecking(false));
+    return () => controller.abort();
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {

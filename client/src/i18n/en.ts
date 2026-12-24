@@ -1,4 +1,4 @@
-export const en = {
+﻿export const en = {
   nav: {
     products: 'Products',
     services: 'Services',
@@ -12,7 +12,7 @@ export const en = {
   },
   hero: {
     eyebrow: 'Software & IT company · Hawassa, Ethiopia',
-    title: 'Building Ethiopia’s digital future, one honest system for',
+    title: "Building Ethiopia's Digital Future, One Honest System at a Time.",
     words: ['hospitals.', 'SACCOs.', 'schools.', 'hotels.', 'businesses.'],
     sloganEn: 'Like a messenger sent — honest, fast, and true.',
     lead: 'We design, build and support the software that runs hospitals, SACCOs, schools and businesses — from the first conversation to years of support after go-live.',
@@ -33,7 +33,7 @@ export const en = {
     services: 'Our services',
     servicesTitle: 'One partner for all your technology.',
     allServices: 'All services',
-    path: 'The messenger’s path',
+    path: "The messenger's path",
     pathTitle: 'From paper and manual work to a system you can trust.',
     ai: 'AI & innovation',
     aiTitle: 'Put AI to work in your organization.',
@@ -55,10 +55,10 @@ export const en = {
     whyTitle: 'Local expertise. Global standards. Honest delivery.',
     story: 'Our name, our calling',
     storyTitle: 'A messenger delivers the message exactly as it was given.',
-    storyBody: 'Without changing it, without delay, without corruption. That is how we carry your work from manual process into reliable digital systems: we start early, work with integrity and deliver what we agreed.',
+    storyBody: 'Just as a messenger carries a word faithfully — without changing it, without delay, without corruption — Engelstech carries your organization\'s work from paper and manual process into honest, reliable digital systems. We start early. We work with integrity. We build technology that serves people the way a trustworthy messenger serves the one who sent them: quickly, humbly, and truthfully.',
   },
   cta: {
-    title: 'Let’s transform your organization.',
+    title: "Let's transform your organization.",
     body: 'Free first consultation and site survey. Ask for a demo or a quotation.',
     demo: 'Request a demo',
     quote: 'Request a quotation',

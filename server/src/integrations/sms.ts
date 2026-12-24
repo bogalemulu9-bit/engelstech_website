@@ -39,14 +39,21 @@ async function send(p: SmsProvider, to: string, message: string) {
     if (!r.ok || data.acknowledge !== 'success') throw new Error(`AfroMessage ${r.status}`);
     return;
   }
-  // SMSEthiopia — placeholder request; adapt to the provider's documentation.
+  // SMSEthiopia — adapt the request body fields to their current API documentation if needed.
   const r = await fetch(env.SMSETHIOPIA_API_URL!, {
     method: 'POST',
     signal,
-    headers: { Authorization: `Bearer ${env.SMSETHIOPIA_API_KEY}`, 'Content-Type': 'application/json' },
+    headers: {
+      Authorization: `Bearer ${env.SMSETHIOPIA_API_KEY}`,
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
     body: JSON.stringify({ to: normalizePhone(to), message }),
   });
-  if (!r.ok) throw new Error(`SMSEthiopia ${r.status}`);
+  if (!r.ok) {
+    const body = (await r.json().catch(() => ({}))) as { message?: string; error?: string };
+    throw new Error(`SMSEthiopia ${r.status}: ${body.message ?? body.error ?? 'unknown error'}`);
+  }
 }
 
 /** Sends one SMS through the first working provider. Never throws: returns which provider was used. */

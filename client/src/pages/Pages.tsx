@@ -1,32 +1,39 @@
-import { useState } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { PageHero } from '../components/Layout';
 import { Icon } from '../components/Icon';
-import { ErrorNote, IdeaCard, Loading, ProductCard, ProjectCard, SmallProductCard, StatusBadge } from '../components/Cards';
+import { ErrorNote, IdeaCard, Loading, ProductCard, ProjectCard, StatusBadge } from '../components/Cards';
 import { LeadForm, type LeadType } from '../components/LeadForm';
 import { CtaBand, Story } from './Home';
 import { useApi } from '../lib/api';
 import { useI18n } from '../i18n/I18n';
 import { CONTACT } from '../lib/contact';
 import { CATEGORY_LABEL, type Article, type Idea, type Product, type Project, type Service } from '../lib/types';
-import { INSIGHT_CATEGORIES, LEADERSHIP, WHYS } from '../content/static';
+import { CORE_VALUES, INSIGHT_CATEGORIES, LEADERSHIP, PKG_TIERS, SERVICE_PROCESS, SERVICE_TRUST, WHYS } from '../content/static';
+import { Dots, Header } from '../components/Layout';
+import { stagger } from '../lib/scroll';
 
 /* ─── Products ─────────────────────────────────────────── */
 
 export function ProductsPage() {
   const { data, error, loading } = useApi<Product[]>('/public/products');
-  const featured = data?.filter((p) => p.featured) ?? [];
-  const more = data?.filter((p) => !p.featured) ?? [];
   return (
     <>
       <PageHero eyebrow="Products" title="Software products built for Ethiopian organizations.">
         <p className="lead" style={{ marginTop: 18, maxWidth: 640 }}>Each product works with the Ethiopian calendar, in Amharic and English, and can connect to Telebirr and CBE Birr.</p>
       </PageHero>
-      <section className="wrap section">
-        {loading && <Loading />}
-        {error && <ErrorNote message={error} />}
-        <div className="grid-2" style={{ gap: 24 }}>{featured.map((p) => <ProductCard key={p.id} p={p} />)}</div>
-        {more.length > 0 && <div className="grid-3" style={{ marginTop: 32 }}>{more.map((p) => <SmallProductCard key={p.id} p={p} />)}</div>}
+      <section className="prods-dark-band">
+        <div className="wrap">
+          {loading && <Loading />}
+          {error && <ErrorNote message={error} />}
+          <div className="pcard-grid">
+            {(data ?? []).map((p, i) => (
+              <div key={p.id} className="reveal" style={stagger(i)}>
+                <ProductCard p={p} />
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
       <CtaBand />
     </>
@@ -78,32 +85,206 @@ export function ProductDetailPage() {
 /* ─── Services ─────────────────────────────────────────── */
 
 export function ServicesPage() {
-  const { data, error, loading } = useApi<Service[]>('/public/services');
+  const { data: services, error, loading } = useApi<Service[]>('/public/services');
+
   return (
     <>
-      <PageHero eyebrow="Services" title="One partner for all your technology.">
-        <p className="lead" style={{ marginTop: 18, maxWidth: 640 }}>Software, infrastructure, training, consultancy and support, from one team in Hawassa.</p>
-      </PageHero>
-      <section className="wrap section">
+      {/* ── 1. Hero ─────────────────────────────────────────────── */}
+      <section className="page-hero svc-hero">
+        <Dots id="dots-svc" />
+        <Header />
+        <div className="wrap svc-hero-body">
+          <span className="section-label svc-hero-label">Our Services</span>
+          <h1 className="h1 svc-hero-h1">One Partner for All Your Technology.</h1>
+          <p className="lead svc-hero-lead">
+            From custom software and digital transformation to IT infrastructure, cybersecurity,
+            training and ongoing support — ENGELSTECH helps organizations build, connect and
+            manage technology with confidence.
+          </p>
+          <div className="svc-hero-ctas">
+            <a href="#svc-services" className="btn btn-primary">
+              Explore Our Services <span className="arrow" aria-hidden="true">→</span>
+            </a>
+            <Link to="/contact?type=QUOTE" className="btn btn-ghost">Request a Consultation</Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 2. Core Services ─────────────────────────────────────── */}
+      <section className="wrap section" id="svc-services">
+        <div className="reveal">
+          <span className="section-label">Core Technology Services</span>
+          <h2 className="h2" style={{ maxWidth: 640, marginTop: 10, marginBottom: 52 }}>
+            Everything your organization needs, from one trusted team.
+          </h2>
+        </div>
         {loading && <Loading />}
         {error && <ErrorNote message={error} />}
-        <div className="grid-3">
-          {data?.map((s) => (
-            <div className="card reveal" key={s.id}>
-              <div className="icon-tile"><Icon name={s.icon} /></div>
-              <h3 style={{ marginTop: 16 }}>{s.title}</h3>
-              <p>{s.body}</p>
-              <Link to={`/contact?type=QUOTE&subject=${encodeURIComponent(s.title)}`} className="link-line" style={{ display: 'inline-block', textDecoration: 'none' }}>Ask for a quotation →</Link>
+        {services && (
+          <div className="svc-grid">
+            {services.map((s, i) => {
+              const num = String(i + 1).padStart(2, '0');
+              if (s.core) {
+                return (
+                  <div key={s.id} className="card svc-card svc-featured core-card reveal">
+                    <div className="icon-tile svc-feat-icon"><Icon name={s.icon} size={26} /></div>
+                    <h3 className="svc-feat-title">{s.title}</h3>
+                    <p style={{ maxWidth: 440 }}>{s.body}</p>
+                    <div className="terminal svc-terminal" aria-hidden="true">
+                      <div><span className="ps">$ </span>init --client "EthiopianOrg"</div>
+                      <div><span className="ok">✓</span> Amharic + English support ready</div>
+                      <div><span className="ok">✓</span> Ethiopian calendar integrated</div>
+                      <div><span className="ok">✓</span> Telebirr + CBE Birr connected</div>
+                      <div><span className="ok">✓</span> Build complete — going live</div>
+                    </div>
+                    <Link
+                      to={`/contact?type=QUOTE&subject=${encodeURIComponent(s.title)}`}
+                      className="btn btn-primary"
+                      style={{ marginTop: 'auto', alignSelf: 'flex-start' }}
+                    >
+                      Request a quotation
+                    </Link>
+                  </div>
+                );
+              }
+              return (
+                <div key={s.id} className="card svc-card reveal" style={stagger(i, 0.06)}>
+                  <div className="svc-card-head">
+                    <div className="icon-tile"><Icon name={s.icon} /></div>
+                    <span className="svc-num" aria-hidden="true">{num}</span>
+                  </div>
+                  <h3 style={{ marginTop: 14, fontSize: 18 }}>{s.title}</h3>
+                  <p style={{ flex: 1 }}>{s.body}</p>
+                  <Link
+                    to={`/contact?type=QUOTE&subject=${encodeURIComponent(s.title)}`}
+                    className="link-line"
+                    style={{ marginTop: 'auto' }}
+                  >
+                    Request a quotation →
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* ── 3. IT Support Packages ───────────────────────────────── */}
+      <section className="bg-soft">
+        <div className="wrap section">
+          <div className="reveal" style={{ maxWidth: 760, marginBottom: 48 }}>
+            <span className="section-label">IT Support Packages</span>
+            <h2 className="h2" style={{ marginTop: 10 }}>Reliable IT Support. Without the Complexity.</h2>
+            <p className="lead" style={{ marginTop: 18 }}>
+              Keep your organization running with dependable remote and on-site IT support,
+              preventive maintenance and technical assistance.
+            </p>
+          </div>
+          <div className="grid-3" style={{ marginBottom: 36 }}>
+            {PKG_TIERS.map(({ tier, icon, description, highlight }, i) => (
+              <div
+                key={tier}
+                className={`card pkg-card reveal${highlight ? ' pkg-highlight' : ''}`}
+                style={stagger(i)}
+              >
+                <div
+                  className="icon-tile"
+                  style={highlight ? { background: 'var(--blue)', color: '#fff' } : undefined}
+                >
+                  <Icon name={icon} />
+                </div>
+                <h3 style={{ marginTop: 14 }}>{tier} Support</h3>
+                <p style={{ flex: 1 }}>{description}</p>
+                <p className="pkg-note">Pricing and details available on request.</p>
+                <Link
+                  to="/contact?type=QUOTE&subject=IT%20support%20package"
+                  className={`btn ${highlight ? 'btn-primary' : 'btn-outline'}`}
+                  style={{ marginTop: 8 }}
+                >
+                  Request details
+                </Link>
+              </div>
+            ))}
+          </div>
+          <div className="reveal" style={{ textAlign: 'center' }}>
+            <Link to="/contact?type=QUOTE&subject=IT%20support%20package" className="btn btn-primary">
+              Get the IT Support Package List →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 4. Why Choose ENGELSTECH ─────────────────────────────── */}
+      <section className="dark">
+        <div className="wrap section svc-trust-section">
+          <div className="svc-trust-left reveal">
+            <span className="section-label">Why ENGELSTECH</span>
+            <h2 className="h2" style={{ marginTop: 10, maxWidth: 480 }}>
+              The right technology partner for Ethiopian organizations.
+            </h2>
+            <p className="lead" style={{ marginTop: 18 }}>
+              Combining local expertise with enterprise-grade technical capability to deliver
+              systems that actually work in your environment.
+            </p>
+            <Link to="/contact?type=QUOTE" className="btn btn-primary" style={{ marginTop: 32 }}>
+              Start a Conversation
+            </Link>
+          </div>
+          <div className="grid-2 svc-trust-grid reveal">
+            {SERVICE_TRUST.map(([title, body]) => (
+              <div key={title} className="trust-item">
+                <span className="trust-check" aria-hidden="true">✓</span>
+                <div>
+                  <b>{title}</b>
+                  <p>{body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── 5. Working Process ───────────────────────────────────── */}
+      <section className="wrap section">
+        <div className="reveal">
+          <span className="section-label">Our Working Process</span>
+          <h2 className="h2" style={{ marginTop: 10, maxWidth: 560 }}>
+            How we turn your needs into working systems.
+          </h2>
+        </div>
+        <div className="steps reveal" style={{ marginTop: 56 }}>
+          <div className="steps-line"><div className="fill visible" /></div>
+          {SERVICE_PROCESS.map(([name, body], i) => (
+            <div key={name}>
+              <div className={`step-num${i === SERVICE_PROCESS.length - 1 ? ' last' : ''}`}>{i + 1}</div>
+              <h3>{name}</h3>
+              <p>{body}</p>
             </div>
           ))}
         </div>
-        <div className="card" style={{ marginTop: 32 }}>
-          <h2 style={{ margin: 0, fontSize: 22 }}>IT support packages</h2>
-          <p>Monthly and annual support contracts for companies and individuals, remote and on-site. Ask for the package list and prices.</p>
-          <Link to="/contact?type=QUOTE&subject=IT%20support%20package" className="btn btn-primary" style={{ marginTop: 16 }}>Get the package list</Link>
+      </section>
+
+      {/* ── 6. Conversion CTA ────────────────────────────────────── */}
+      <CtaBand />
+
+      {/* ── 7. Careers ───────────────────────────────────────────── */}
+      <section className="wrap svc-careers-section">
+        <div className="card svc-careers reveal" style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ flex: '1 1 360px', minWidth: 0 }}>
+            <span className="badge-gold" style={{ marginBottom: 14, display: 'inline-block' }}>We're hiring</span>
+            <h2 style={{ margin: 0, fontSize: 'clamp(24px, 2.6vw, 36px)', lineHeight: 1.2 }}>
+              Build Your Future with ENGELSTECH.
+            </h2>
+            <p style={{ marginTop: 12, maxWidth: 480, color: 'var(--muted)' }}>
+              Explore career opportunities, internships and graduate development programmes
+              for Ethiopia's emerging technology professionals.
+            </p>
+          </div>
+          <Link to="/careers" className="btn btn-primary" style={{ flexShrink: 0 }}>
+            Explore Careers →
+          </Link>
         </div>
       </section>
-      <CtaBand />
     </>
   );
 }
@@ -187,36 +368,182 @@ export function InnovationPage() {
 
 /* ─── Insights ─────────────────────────────────────────── */
 
+function artReadingTime(body: string): number {
+  return Math.max(1, Math.ceil(body.split(/\s+/).length / 200));
+}
+
+function renderArticleBody(body: string) {
+  return body.split('\n\n').map((block, i) => {
+    if (block.startsWith('## ')) return <h2 key={i} id={`section-${i}`} className="article-h2">{block.slice(3)}</h2>;
+    if (block.startsWith('### ')) return <h3 key={i} className="article-h3">{block.slice(4)}</h3>;
+    return <p key={i}>{block}</p>;
+  });
+}
+
+function fmtDate(d: string | null, fmt: 'short' | 'long' = 'long') {
+  if (!d) return '';
+  return new Date(d).toLocaleDateString('en-GB', fmt === 'long'
+    ? { day: 'numeric', month: 'long', year: 'numeric' }
+    : { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+const PAGE_SIZE = 9;
+
 export function InsightsPage() {
   const [params, setParams] = useSearchParams();
   const category = params.get('category');
   const [q, setQ] = useState('');
-  const { data, error, loading } = useApi<Article[]>(`/public/articles${category ? `?category=${encodeURIComponent(category)}` : ''}`);
-  const list = (data ?? []).filter((a) => !q || `${a.title} ${a.excerpt}`.toLowerCase().includes(q.toLowerCase()));
+  const [showAll, setShowAll] = useState(false);
+
+  const { data: allArticles, loading, error } = useApi<Article[]>('/public/articles');
+
+  const filtered = useMemo(() => {
+    let list = allArticles ?? [];
+    if (category) list = list.filter((a) => a.category === category);
+    if (q) list = list.filter((a) => `${a.title} ${a.excerpt}`.toLowerCase().includes(q.toLowerCase()));
+    return list;
+  }, [allArticles, category, q]);
+
+  const catCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    (allArticles ?? []).forEach((a) => { counts[a.category] = (counts[a.category] ?? 0) + 1; });
+    return counts;
+  }, [allArticles]);
+
+  const featured = !category && !q && filtered.length > 0 ? filtered[0] : null;
+  const grid = featured ? filtered.slice(1) : filtered;
+  const visible = showAll ? grid : grid.slice(0, PAGE_SIZE);
+
+  useEffect(() => {
+    document.title = category
+      ? `${category} — Insights | ENGELSTECH`
+      : 'Insights & Knowledge Center | ENGELSTECH';
+    return () => { document.title = 'ENGELSTECH'; };
+  }, [category]);
+
+  function selectCat(c: string | null) {
+    setShowAll(false);
+    setQ('');
+    c ? setParams({ category: c }) : setParams({});
+  }
+
   return (
     <>
-      <PageHero eyebrow="Insights & knowledge center" title="Learn technology with us." />
-      <section className="wrap section">
-        <label htmlFor="article-search" className="sr-only">Search articles</label>
-        <input id="article-search" className="input" placeholder="Search articles…" value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 420 }} />
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 20 }}>
-          <button className="filter" aria-pressed={!category} onClick={() => setParams({})}>All</button>
-          {INSIGHT_CATEGORIES.map((c) => <button key={c} className="filter" aria-pressed={category === c} onClick={() => setParams({ category: c })}>{c}</button>)}
+      {/* Hero */}
+      <section className="ins-hero dark hero-section">
+        <Header />
+        <div className="wrap">
+          <p className="eyebrow">Insights &amp; Knowledge Center</p>
+          <h1 className="h1" style={{ maxWidth: 700 }}>Insights That Move Technology Forward.</h1>
+          <p className="lead" style={{ maxWidth: 580, marginTop: 16 }}>
+            Technology analysis and practical guides for Ethiopian organizations — written by practitioners.
+          </p>
+          <div style={{ marginTop: 28 }}>
+            <label htmlFor="art-search" className="sr-only">Search articles</label>
+            <input
+              id="art-search"
+              className="input ins-search"
+              placeholder="Search articles…"
+              value={q}
+              onChange={(e) => { setQ(e.target.value); setShowAll(false); }}
+            />
+          </div>
         </div>
+      </section>
+
+      {/* Featured article */}
+      {featured && (
+        <section className="wrap" style={{ paddingTop: 56, paddingBottom: 0 }}>
+          <p className="eyebrow">Featured</p>
+          <Link to={`/insights/${featured.slug}`} className="ins-featured-card reveal">
+            <div className="ins-featured-img">
+              {featured.coverUrl
+                ? <img src={featured.coverUrl} alt="" loading="lazy" />
+                : <div className="ins-featured-placeholder" />}
+            </div>
+            <div className="ins-featured-body">
+              <span className="badge-gold">{featured.category}</span>
+              <h2 style={{ marginTop: 12, fontSize: 'clamp(20px,2.6vw,30px)', lineHeight: 1.25 }}>{featured.title}</h2>
+              <p style={{ marginTop: 12, color: 'var(--muted)', lineHeight: 1.65, fontSize: 15 }}>{featured.excerpt}</p>
+              <div className="article-meta" style={{ marginTop: 14 }}>
+                <span>{featured.authorName ?? 'ENGELSTECH Editorial Team'}</span>
+                <span>·</span>
+                <span>{fmtDate(featured.publishedAt)}</span>
+                <span>·</span>
+                <span>{artReadingTime(featured.body)} min read</span>
+              </div>
+              <span className="btn btn-primary" style={{ marginTop: 20, display: 'inline-flex', pointerEvents: 'none' }}>Read article →</span>
+            </div>
+          </Link>
+        </section>
+      )}
+
+      {/* Category explorer */}
+      <section className="wrap" style={{ paddingTop: 44, paddingBottom: 4 }}>
+        <div className="ins-cat-bar" role="group" aria-label="Filter by category">
+          <button className={`ins-cat-btn${!category ? ' active' : ''}`} onClick={() => selectCat(null)}>
+            All <span className="ins-cat-count">{allArticles?.length ?? 0}</span>
+          </button>
+          {INSIGHT_CATEGORIES.map((c) => (
+            <button key={c} className={`ins-cat-btn${category === c ? ' active' : ''}`} onClick={() => selectCat(c)}>
+              {c}{catCounts[c] ? <span className="ins-cat-count">{catCounts[c]}</span> : null}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Articles grid */}
+      <section className="wrap section">
         {loading && <Loading />}
         {error && <ErrorNote message={error} />}
-        {data && list.length === 0 && <p style={{ marginTop: 28, color: 'var(--muted)' }}>No articles here yet. Our first articles are coming soon.</p>}
-        <div className="grid-3" style={{ marginTop: 28 }}>
-          {list.map((a) => (
-            <Link to={`/insights/${a.slug}`} className="card" key={a.id} style={{ padding: 0, overflow: 'hidden' }}>
-              {a.coverUrl ? <img src={a.coverUrl} alt="" style={{ height: 160, width: '100%', objectFit: 'cover' }} loading="lazy" /> : <div style={{ height: 120, background: 'var(--navy)' }} />}
-              <div style={{ padding: 22 }}>
-                <p className="eyebrow" style={{ fontSize: 12 }}>{a.category}</p>
-                <h3 style={{ marginTop: 8, fontSize: 19, lineHeight: 1.35 }}>{a.title}</h3>
-                <p style={{ fontSize: 14 }}>{a.excerpt}</p>
+        {!loading && !error && filtered.length === 0 && (
+          <p style={{ color: 'var(--muted)', paddingTop: 24 }}>
+            {q ? 'No articles match that search.' : 'No articles in this category yet. Check back soon.'}
+          </p>
+        )}
+        <div className="grid-3 ins-grid">
+          {visible.map((a) => (
+            <Link to={`/insights/${a.slug}`} key={a.id} className="article-card reveal">
+              <div className="article-card-img">
+                {a.coverUrl
+                  ? <img src={a.coverUrl} alt="" loading="lazy" />
+                  : <div className="article-card-placeholder" />}
+              </div>
+              <div className="article-card-body">
+                <span className="article-card-cat">{a.category}</span>
+                <h3 className="article-card-title">{a.title}</h3>
+                <p className="article-card-excerpt">{a.excerpt}</p>
+                <div className="article-meta">
+                  <span>{fmtDate(a.publishedAt, 'short')}</span>
+                  <span>·</span>
+                  <span>{artReadingTime(a.body)} min read</span>
+                </div>
               </div>
             </Link>
           ))}
+        </div>
+        {!showAll && grid.length > PAGE_SIZE && (
+          <div style={{ textAlign: 'center', marginTop: 44 }}>
+            <button className="btn btn-secondary" onClick={() => setShowAll(true)}>
+              Load more articles ({grid.length - PAGE_SIZE} remaining)
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* Newsletter */}
+      <section className="newsletter-band dark hero-section">
+        <div className="wrap">
+          <p className="eyebrow">Stay informed</p>
+          <h2 className="h2" style={{ maxWidth: 480, marginTop: 8 }}>Technology insights, delivered to your inbox.</h2>
+          <p style={{ color: 'var(--on-dark-muted)', marginTop: 12, maxWidth: 440 }}>
+            No spam. Articles on software, AI and technology for Ethiopian organizations.
+          </p>
+          <form className="newsletter-form" onSubmit={(e) => e.preventDefault()} style={{ marginTop: 24 }}>
+            <label htmlFor="nl-email" className="sr-only">Email address</label>
+            <input id="nl-email" type="email" className="input" placeholder="your@email.com" />
+            <button type="submit" className="btn btn-primary">Subscribe</button>
+          </form>
         </div>
       </section>
     </>
@@ -226,19 +553,238 @@ export function InsightsPage() {
 export function ArticlePage() {
   const { slug } = useParams();
   const { data: a, error } = useApi<Article>(`/public/articles/${slug}`);
+  const { data: allArticles } = useApi<Article[]>('/public/articles');
+
+  const related = useMemo(
+    () => (allArticles ?? []).filter((r) => r.slug !== slug && r.category === a?.category).slice(0, 3),
+    [allArticles, slug, a?.category],
+  );
+
+  const toc = useMemo(() => {
+    if (!a) return [] as { heading: string; idx: number }[];
+    const result: { heading: string; idx: number }[] = [];
+    a.body.split('\n\n').forEach((block, i) => {
+      if (block.startsWith('## ')) result.push({ heading: block.slice(3), idx: i });
+    });
+    return result;
+  }, [a]);
+
+  const rt = a ? artReadingTime(a.body) : null;
+
+  useEffect(() => {
+    if (!a) return;
+    document.title = `${a.title} | ENGELSTECH`;
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute('name', 'description');
+      document.head.appendChild(meta);
+    }
+    meta.content = a.excerpt;
+    return () => { document.title = 'ENGELSTECH'; };
+  }, [a]);
+
+  useEffect(() => {
+    if (!a) return;
+    const script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = 'article-jsonld';
+    script.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: a.title,
+      description: a.excerpt,
+      datePublished: a.publishedAt,
+      author: { '@type': 'Organization', name: a.authorName ?? 'ENGELSTECH Editorial Team' },
+      publisher: { '@type': 'Organization', name: 'ENGELSTECH PLC' },
+    });
+    document.head.appendChild(script);
+    return () => { document.getElementById('article-jsonld')?.remove(); };
+  }, [a]);
+
   return (
     <>
-      <PageHero eyebrow={a?.category ?? 'Insights'} title={a?.title ?? '…'}>
-        {a && <p style={{ marginTop: 14, color: 'var(--on-dark-muted)' }}>{a.authorName ?? 'EngelsTech team'} · {a.publishedAt ? new Date(a.publishedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : ''}</p>}
-      </PageHero>
-      {error && <ErrorNote message={error} />}
+      {/* Article hero */}
+      <section className="art-hero dark hero-section">
+        <Header />
+        <div className="wrap">
+          <nav className="breadcrumb" aria-label="Breadcrumb">
+            <Link to="/" className="breadcrumb-item">Home</Link>
+            <span className="breadcrumb-sep" aria-hidden>›</span>
+            <Link to="/insights" className="breadcrumb-item">Insights</Link>
+            {a && (
+              <>
+                <span className="breadcrumb-sep" aria-hidden>›</span>
+                <Link to={`/insights?category=${encodeURIComponent(a.category)}`} className="breadcrumb-item">{a.category}</Link>
+              </>
+            )}
+          </nav>
+          {a && <span className="badge-gold" style={{ marginTop: 20, display: 'inline-block' }}>{a.category}</span>}
+          <h1 className="h1" style={{ marginTop: 10, maxWidth: 820 }}>{a?.title ?? '…'}</h1>
+          {a && (
+            <div className="article-meta" style={{ marginTop: 16 }}>
+              <span>{a.authorName ?? 'ENGELSTECH Editorial Team'}</span>
+              <span>·</span>
+              <span>{fmtDate(a.publishedAt)}</span>
+              {rt && <><span>·</span><span>{rt} min read</span></>}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {error && <div className="wrap section"><ErrorNote message={error} /></div>}
+
       {a && (
-        <article className="wrap section">
-          {a.coverUrl && <img src={a.coverUrl} alt="" style={{ borderRadius: 16, marginBottom: 32, maxWidth: 760 }} />}
-          <div className="prose">{a.body.split('\n\n').map((para, i) => <p key={i}>{para}</p>)}</div>
-        </article>
+        <div className="wrap section art-layout">
+          {/* Main content */}
+          <article className="art-content">
+            {a.coverUrl && <img src={a.coverUrl} alt="" className="art-cover" />}
+            <div className="prose">{renderArticleBody(a.body)}</div>
+
+            {/* Social share */}
+            <div className="art-share">
+              <p className="eyebrow" style={{ fontSize: 12 }}>Share this article</p>
+              <div style={{ display: 'flex', gap: 10, marginTop: 10, flexWrap: 'wrap' }}>
+                <a
+                  href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className="btn btn-secondary" style={{ fontSize: 13, padding: '8px 18px' }}
+                >LinkedIn</a>
+                <a
+                  href={`https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(a.title)}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className="btn btn-secondary" style={{ fontSize: 13, padding: '8px 18px' }}
+                >Telegram</a>
+                <a
+                  href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(a.title)}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className="btn btn-secondary" style={{ fontSize: 13, padding: '8px 18px' }}
+                >X / Twitter</a>
+              </div>
+            </div>
+
+            <Link to="/insights" className="btn btn-secondary" style={{ marginTop: 32, display: 'inline-flex' }}>← Back to Insights</Link>
+          </article>
+
+          {/* Sidebar */}
+          <aside className="art-sidebar">
+            {/* Table of contents */}
+            {toc.length > 0 && (
+              <div className="art-toc glass-card">
+                <p className="eyebrow" style={{ fontSize: 11, marginBottom: 14 }}>In this article</p>
+                <nav>
+                  {toc.map(({ heading, idx }) => (
+                    <a key={idx} href={`#section-${idx}`} className="art-toc-item">{heading}</a>
+                  ))}
+                </nav>
+              </div>
+            )}
+
+            {/* Related articles */}
+            {related.length > 0 && (
+              <div style={{ marginTop: 28 }}>
+                <p className="eyebrow" style={{ fontSize: 11, marginBottom: 14 }}>Related articles</p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  {related.map((r) => (
+                    <Link to={`/insights/${r.slug}`} key={r.id} className="related-card">
+                      <span className="article-card-cat" style={{ fontSize: 11 }}>{r.category}</span>
+                      <p style={{ marginTop: 6, fontWeight: 600, fontSize: 14, lineHeight: 1.4, color: 'var(--ink)' }}>{r.title}</p>
+                      <p style={{ marginTop: 4, fontSize: 13, color: 'var(--muted)', lineHeight: 1.5 }}>
+                        {r.excerpt.length > 90 ? `${r.excerpt.slice(0, 90)}…` : r.excerpt}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* CTA */}
+            <div className="dark-card art-cta-box">
+              <p className="eyebrow" style={{ fontSize: 11 }}>Work with us</p>
+              <p style={{ marginTop: 8, fontWeight: 600, fontSize: 15 }}>Ready to build something for your organization?</p>
+              <p style={{ marginTop: 8, fontSize: 14, color: 'var(--on-dark-muted)', lineHeight: 1.5 }}>
+                Free first consultation and site visit. No commitment required.
+              </p>
+              <Link to="/contact" className="btn btn-primary" style={{ marginTop: 16, display: 'inline-flex' }}>Get in touch</Link>
+            </div>
+          </aside>
+        </div>
       )}
     </>
+  );
+}
+
+/* ─── About helpers ─────────────────────────────────────── */
+
+function useCountUp(end: number, duration = 1600) {
+  const [count, setCount] = useState(0);
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        obs.disconnect();
+        const frames = Math.round(duration / 16);
+        let frame = 0;
+        const timer = setInterval(() => {
+          frame++;
+          const progress = frame / frames;
+          const eased = 1 - Math.pow(1 - progress, 3);
+          setCount(Math.round(eased * end));
+          if (frame >= frames) clearInterval(timer);
+        }, 16);
+      },
+      { threshold: 0.5 },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [end, duration]);
+  return { count, ref };
+}
+
+function StatCounter({ value, suffix, label }: { value: number; suffix: string; label: string }) {
+  const { count, ref } = useCountUp(value);
+  return (
+    <div className="about-stat">
+      <span className="about-stat-num" ref={ref as React.RefObject<HTMLSpanElement>}>
+        {count}<span className="about-stat-suf">{suffix}</span>
+      </span>
+      <span className="about-stat-label">{label}</span>
+    </div>
+  );
+}
+
+function TeamMarquee() {
+  const cards = LEADERSHIP.map(([name, role]) => ({ name, role }));
+  const triple = [...cards, ...cards, ...cards];
+  return (
+    <section className="team-marquee-section">
+      <div className="wrap">
+        <p className="eyebrow" style={{ color: 'var(--blue-light)' }}>Leadership and team</p>
+        <h2 className="h2" style={{ color: '#fff', marginTop: 0, maxWidth: 640 }}>
+          The people behind the systems.
+        </h2>
+        <p style={{ color: 'rgba(255,255,255,0.5)', maxWidth: 480, marginTop: 12, marginBottom: 0 }}>
+          A core leadership team supported by developers, engineers and designers working across
+          software, hardware and networks.
+        </p>
+      </div>
+      <div className="team-marquee-outer">
+        <div className="team-marquee-track">
+          {triple.map((m, i) => (
+            <div key={i} className="team-card">
+              <div className="team-avatar">
+                {m.name.split(' ').map((w) => w[0]).join('')}
+              </div>
+              <div className="team-card-name">{m.name}</div>
+              <div className="team-card-role">{m.role}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -248,34 +794,93 @@ export function AboutPage() {
   return (
     <>
       <PageHero eyebrow="About EngelsTech" title="A licensed Ethiopian software and IT company, based in Hawassa." />
-      <section className="wrap section split" style={{ alignItems: 'start' }}>
-        <div>
-          <p className="eyebrow">Vision</p>
-          <p className="lead" style={{ color: 'var(--ink)' }}>To become a leading technology company in Ethiopia and Africa, delivering innovative, reliable and scalable digital solutions that transform how organizations operate.</p>
-          <p className="eyebrow" style={{ marginTop: 28 }}>Mission</p>
-          <p className="lead" style={{ color: 'var(--ink)' }}>To empower organizations through modern technology, efficient software systems and exceptional IT consultancy — carried out with the honesty and faithfulness of a trusted messenger.</p>
-        </div>
-        <div className="card">
-          <h2 style={{ margin: 0, fontSize: 22 }}>Leadership and team</h2>
-          <ul style={{ listStyle: 'none', padding: 0, margin: '16px 0 0', display: 'grid', gap: 14 }}>
-            {LEADERSHIP.map(([name, role]) => (
-              <li key={name} className="card-row" style={{ alignItems: 'center' }}>
-                <span className="icon-tile" style={{ borderRadius: '50%', fontWeight: 800, color: 'var(--blue-dark)' }}>{name.split(' ').map((w) => w[0]).join('')}</span>
-                <span><b>{name}</b><br /><span style={{ color: 'var(--muted)', fontSize: 14 }}>{role}</span></span>
-              </li>
-            ))}
-          </ul>
-          <p style={{ fontSize: 14 }}>With a remote team of developers and engineers working across software, hardware and networks.</p>
-        </div>
-      </section>
-      <section className="bg-soft">
-        <div className="wrap section">
-          <h2 className="h2" style={{ marginTop: 0 }}>Why organizations choose us</h2>
-          <div className="grid-3" style={{ marginTop: 32 }}>
-            {WHYS.map(([title, body]) => <div className="card" key={title}><h3 style={{ fontSize: 19 }}>{title}</h3><p>{body}</p></div>)}
+
+      {/* ── The Story Behind EngelsTech ── */}
+      <section className="wrap section">
+        <p className="eyebrow">The story behind EngelsTech</p>
+        <h2 className="h2" style={{ maxWidth: 760 }}>Our name, our calling.</h2>
+        <div className="split" style={{ marginTop: 36, alignItems: 'start', gap: 32 }}>
+          <div>
+            <p className="lead" style={{ color: 'var(--ink)' }}>
+              Just as a messenger carries a word faithfully — without changing it, without delay, without corruption —
+              Engelstech carries your organization's work from paper and manual process into honest, reliable digital systems.
+              We start early. We work with integrity. We build technology that serves people the way a trustworthy messenger
+              serves the one who sent them: quickly, humbly, and truthfully.
+            </p>
+          </div>
+          <div className="story-dark-card" style={{ flex: '1 1 320px' }}>
+            <p className="eyebrow" style={{ color: 'var(--on-dark-muted)', marginBottom: 12 }}>የስማችን ምንጭ</p>
+            <p lang="am" style={{ lineHeight: 1.75 }}>
+              መልአክ የተላከውን መልእክት ሳይለውጥ፣ ሳይዘገይ፣ በታማኝነት እንደሚያደርስ፣ ኤንግልስቴክም የድርጅትዎን ስራ
+              ከወረቀትና ከእጅ ስራ ወደ ታማኝ እና አስተማማኝ ዲጂታል ሲስተም ያደርሳል። በማለዳ እንጀምራለን። በንጽህና እንሰራለን።
+              ልክ እንደ ታማኝ መልእክተኛ በፍጥነት፣ በትህትና፣ በእውነት ሰውን የሚያገለግል ቴክኖሎጂ እንገነባለን።
+            </p>
           </div>
         </div>
       </section>
+
+      {/* ── Vision & Mission ── */}
+      <section className="bg-soft">
+        <div className="wrap section">
+          <div className="split" style={{ alignItems: 'start', gap: 24 }}>
+            <div className="card" style={{ flex: '1 1 320px' }}>
+              <p className="eyebrow" style={{ marginBottom: 10 }}>Vision — Where we're headed</p>
+              <h3 style={{ fontSize: 20, marginTop: 0, lineHeight: 1.4 }}>To become a leading technology company in Ethiopia and Africa.</h3>
+              <p style={{ marginTop: 12 }}>Delivering innovative, reliable and scalable digital solutions that transform how organizations operate.</p>
+            </div>
+            <div className="card" style={{ flex: '1 1 320px' }}>
+              <p className="eyebrow" style={{ marginBottom: 10 }}>Mission — What drives us</p>
+              <h3 style={{ fontSize: 20, marginTop: 0, lineHeight: 1.4 }}>To empower organizations through modern technology.</h3>
+              <p style={{ marginTop: 12 }}>Efficient software systems and exceptional IT consultancy — carried out with the honesty and faithfulness of a trusted messenger.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Core Values ── */}
+      <section className="wrap section">
+        <p className="eyebrow">Core values</p>
+        <h2 className="h2" style={{ marginTop: 0, maxWidth: 640 }}>The principles we build everything on.</h2>
+        <div className="grid-4" style={{ marginTop: 36 }}>
+          {CORE_VALUES.map(([am, en, detail]) => (
+            <div className="card" key={en} style={{ gap: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+                <h3 style={{ fontSize: 18, margin: 0 }}>{en}</h3>
+                {am && <span lang="am" style={{ fontSize: 16, color: 'var(--blue)', fontWeight: 600 }}>{am}</span>}
+              </div>
+              <p style={{ fontSize: 14, margin: 0 }}>{detail}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Just Facts: animated stats ── */}
+      <section className="about-stats-section">
+        <div className="wrap">
+          <p className="eyebrow" style={{ color: 'var(--blue-light)' }}>Just facts</p>
+          <h2 className="h2" style={{ color: '#fff', marginTop: 0, maxWidth: 560 }}>
+            Built differently, proven by numbers.
+          </h2>
+          <div className="about-stats-grid">
+            <StatCounter value={10}  suffix="+"  label="Years in business" />
+            <StatCounter value={5}   suffix="+"  label="Health facilities powered" />
+            <StatCounter value={6}   suffix=""   label="Industries served" />
+            <StatCounter value={98}  suffix="%"  label="Client retention rate" />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Leadership & Team: horizontal marquee ── */}
+      <TeamMarquee />
+
+      {/* ── Why choose us ── */}
+      <section className="wrap section">
+        <h2 className="h2" style={{ marginTop: 0 }}>Why organizations choose us</h2>
+        <div className="grid-3" style={{ marginTop: 32 }}>
+          {WHYS.map(([title, body]) => <div className="card" key={title}><h3 style={{ fontSize: 19 }}>{title}</h3><p>{body}</p></div>)}
+        </div>
+      </section>
+
       <Story />
       <CtaBand />
     </>

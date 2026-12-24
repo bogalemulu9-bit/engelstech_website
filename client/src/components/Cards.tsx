@@ -7,31 +7,43 @@ export function StatusBadge({ status }: { status: Delivery }) {
   return <span className={`badge badge-${status}`}>● {STATUS_LABEL[status]}</span>;
 }
 
-/** Product card with a browser frame around its screenshot. */
+/** dmazing-style visual product card */
 export function ProductCard({ p }: { p: Product }) {
   const { t } = useI18n();
   return (
-    <Link to={`/products/${p.slug}`} className="card product-card reveal">
-      <div className="browser">
-        <div className="browser-inner">
-          <div className="browser-bar" aria-hidden="true"><span /><span /><span /></div>
+    <article className="pcard">
+      <Link to={`/products/${p.slug}`} className="pcard-img-link" tabIndex={-1} aria-hidden="true">
+        <div className="pcard-img">
           {p.imageUrl ? (
-            <img className="shot" src={p.imageUrl} alt={`${p.name} screenshot`} loading="lazy" />
+            <img src={p.imageUrl} alt={`${p.name} screenshot`} loading="lazy" />
           ) : (
-            <div className="shot">{p.name}</div>
+            <div className="pcard-placeholder" />
           )}
+          <div className="pcard-overlay">
+            <span className="pcard-cta">{t.common.viewProduct} →</span>
+          </div>
         </div>
-      </div>
-      <div className="product-body">
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+      </Link>
+      <div className="pcard-body">
+        <div className="pcard-tags">
           <StatusBadge status={p.status} />
-          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)' }}>{CATEGORY_LABEL[p.category] ?? p.category}</span>
+          <span className="pcard-tag">{CATEGORY_LABEL[p.category] ?? p.category}</span>
         </div>
-        <h3 style={{ marginTop: 12, fontSize: 22 }}>{p.name}</h3>
-        <p>{p.summary}</p>
-        <p className="link-line">{p.platforms.join(' · ')} &nbsp; → {t.common.viewProduct}</p>
+        <Link to={`/products/${p.slug}`} className="pcard-title-link">
+          <h3 className="pcard-title">{p.name}</h3>
+        </Link>
+        <p className="pcard-summary">{p.summary}</p>
+        <div className="pcard-footer">
+          <span className="pcard-platforms">{p.platforms.join(' · ')}</span>
+          <Link
+            to={`/contact?type=DEMO&subject=${encodeURIComponent(p.name)}`}
+            className="pcard-demo-btn"
+          >
+            {t.common.requestDemo}
+          </Link>
+        </div>
       </div>
-    </Link>
+    </article>
   );
 }
 

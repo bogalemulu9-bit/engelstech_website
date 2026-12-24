@@ -58,8 +58,16 @@ export const TECH = [
 ] as const;
 
 export const INSIGHT_CATEGORIES = [
-  'Technology news', 'AI news', 'Software and innovation', 'IT tips', 'Digital transformation',
-  'Business management', 'Leadership', 'Technology education', 'Cybersecurity awareness',
+  'Software and Innovation',
+  'Artificial Intelligence',
+  'Digital Transformation',
+  'Cybersecurity',
+  'IT Infrastructure and Networking',
+  'Cloud and Hosting',
+  'FinTech and Digital Banking',
+  'Healthcare Technology',
+  'Business Technology',
+  'Technology Guides and Tutorials',
 ];
 
 export const WHYS = [
@@ -72,7 +80,47 @@ export const WHYS = [
 ];
 
 export const VALUES = [
-  ['ታማኝነት', 'Honesty'], ['ንጽህና', 'Integrity'], ['ፍጥነት', 'Speed'], ['የማለዳ ስራ', 'Early diligence'],
+  ['ታማኝነት', 'Honesty'], ['ንጽህና', 'Purity of work'], ['ፍጥነት', 'Speed of delivery'], ['የማለዳ ስራ', 'Early diligence'],
+];
+
+/** Four-step working process for the Services page. */
+export const SERVICE_PROCESS: [name: string, body: string][] = [
+  ['Discover',   'Understand the organization\'s real workflow, systems and goals through free consultation and site survey.'],
+  ['Plan',       'Design the right solution — screens, architecture and timeline — before writing a single line of code.'],
+  ['Implement',  'Develop, test, deploy and configure with your team, delivering in short, reviewable steps.'],
+  ['Support',    'Train staff, then maintain, improve and support the system on contract — remote and on-site, for years.'],
+];
+
+/** Six trust points for the Services "Why ENGELSTECH" section. */
+export const SERVICE_TRUST: [title: string, body: string][] = [
+  ['Local technical support in Hawassa',    'On-site and remote assistance from an Ethiopian team that understands your environment.'],
+  ['Business-focused technology',           'Systems designed for how Ethiopian organizations actually work — not generic global templates.'],
+  ['Software and infrastructure expertise', 'From custom applications to networks, cloud and security: one team, full capability.'],
+  ['Amharic and English support',           'All systems, training and documentation available in both languages as standard.'],
+  ['Flexible support arrangements',         'Monthly and annual contracts, ad-hoc support and remote assistance to fit your budget.'],
+  ['One technology partner',                'Manage software, hardware, networks and training through a single accountable partner.'],
+];
+
+/** IT support package tiers — categories only; no invented prices or SLA commitments. */
+export const PKG_TIERS = [
+  { tier: 'Basic',    icon: 'shield' as const, highlight: false,
+    description: 'Remote IT support for smaller organizations — troubleshooting, routine maintenance and technical advice.' },
+  { tier: 'Standard', icon: 'gear'   as const, highlight: true,
+    description: 'Remote and on-site support with preventive maintenance, priority response and regular system health checks.' },
+  { tier: 'Advanced', icon: 'chart'  as const, highlight: false,
+    description: 'Comprehensive IT management — full remote and on-site coverage, proactive monitoring and dedicated support.' },
+];
+
+/** Full 8-value grid for the About page. */
+export const CORE_VALUES: [am: string, en: string, detail: string][] = [
+  ['ታማኝነት', 'Honesty',               'We deliver what we agreed — unchanged, on time, in full.'],
+  ['ንጽህና',   'Purity of work',        'Clean code, clear agreements, honest results.'],
+  ['ፍጥነት',   'Speed of delivery',     'We start early and work without wasting your time.'],
+  ['',         'Customer first',       'Your organization\'s goals come before ours in every decision.'],
+  ['የማለዳ ስራ', 'Early diligence',     'We prepare and act before problems arrive.'],
+  ['',         'Professionalism',      'Licensed, experienced and accountable at every step.'],
+  ['አገልግሎት', 'Faithful service',      'Support and care that continues long after delivery.'],
+  ['',         'Continuous improvement', 'We build, learn and improve with every system we deliver.'],
 ];
 
 export const LEADERSHIP = [

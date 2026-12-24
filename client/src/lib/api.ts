@@ -8,10 +8,18 @@ export class ApiError extends Error {
 }
 
 /** Calls the EngelsTech API. Cookies (the admin session) are sent automatically. */
-export async function api<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function api<T>(
+  path: string,
+  options: { method?: string; body?: unknown; signal?: AbortSignal } = {},
+): Promise<T> {
+  const timeout = AbortSignal.timeout(30_000);
+  const signal = options.signal
+    ? AbortSignal.any([options.signal, timeout])
+    : timeout;
   const res = await fetch(`/api${path}`, {
     method: options.method ?? 'GET',
     credentials: 'include',
+    signal,
     headers: options.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
   });
