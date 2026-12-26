@@ -1989,3 +1989,69 @@ html:not([data-theme]) .newsletter-band.hero-section input.input::placeholder,
   .icon-tile::after { transition: none !important; }
   .particle-canvas { display: none !important; }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   COLLAPSIBLE SECTIONS
+   ═══════════════════════════════════════════════════════════ */
+.collapsible-head { margin-bottom: 0; }
+.collapsible-title-row { display: flex; align-items: center; gap: 12px; }
+
+.collapsible-btn {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  margin-top: 6px;
+}
+.collapsible-btn:hover {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+}
+
+.collapsible-chevron {
+  display: block;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.collapsible-head.open .collapsible-chevron {
+  transform: rotate(180deg);
+}
+
+/* smooth height animation via grid trick */
+.collapsible-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.collapsible-body.closed {
+  grid-template-rows: 0fr;
+}
+.collapsible-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* dark-section variant */
+.dark .collapsible-btn {
+  border-color: var(--navy-line);
+  background: var(--glass);
+  color: var(--on-dark-muted);
+}
+.dark .collapsible-btn:hover {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapsible-chevron,
+  .collapsible-body { transition: none !important; }
+}

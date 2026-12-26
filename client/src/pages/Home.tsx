@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Dots, Header } from '../components/Layout';
+import { CollapsibleSection } from '../components/CollapsibleSection';
 import { Icon } from '../components/Icon';
 import { ErrorNote, IdeaCard, Loading, ProductCard, ProjectCard, SmallProductCard } from '../components/Cards';
 import { SignalPath } from '../components/SignalPath';
@@ -267,10 +268,11 @@ export default function Home() {
           {/* Services bento */}
           <section className="bg-soft" id="services">
             <div className="wrap section">
-              <div className="section-head reveal">
-                <div><p className="eyebrow">{t.sections.services}</p><h2 className="h2">{t.sections.servicesTitle}</h2></div>
-                <Link to="/services" className="more">{t.sections.allServices} →</Link>
-              </div>
+              <CollapsibleSection
+                eyebrow={t.sections.services}
+                title={t.sections.servicesTitle}
+                right={<Link to="/services" className="more">{t.sections.allServices} →</Link>}
+              >
               <div className="bento" style={{ marginTop: 44 }}>
                 {core && (
                   <Link to="/services" className="card core-card span2 row2 reveal">
@@ -302,22 +304,24 @@ export default function Home() {
               <p className="reveal" style={{ margin: '24px 0 0', fontSize: 15, color: 'var(--muted)' }}>
                 Also: domain registration, business email (info@yourcompany), Outlook setup, computer supply and repair, CCTV, proposals and reports.
               </p>
+              </CollapsibleSection>
             </div>
           </section>
 
           {/* Messenger's path */}
           <section className="wrap section">
-            <div className="reveal" style={{ maxWidth: 760 }}><p className="eyebrow">{t.sections.path}</p><h2 className="h2">{t.sections.pathTitle}</h2></div>
-            <div className="steps">
-              <div className="steps-line" aria-hidden="true"><div className="fill" /></div>
-              {STEPS.map(([title, body], i) => (
-                <div className="reveal" key={title}>
-                  <div className={`step-num${i === STEPS.length - 1 ? ' last' : ''}`}>0{i + 1}</div>
-                  <h3>{title}</h3>
-                  <p>{body}</p>
-                </div>
-              ))}
-            </div>
+            <CollapsibleSection eyebrow={t.sections.path} title={t.sections.pathTitle}>
+              <div className="steps">
+                <div className="steps-line" aria-hidden="true"><div className="fill" /></div>
+                {STEPS.map(([title, body], i) => (
+                  <div className="reveal" key={title}>
+                    <div className={`step-num${i === STEPS.length - 1 ? ' last' : ''}`}>0{i + 1}</div>
+                    <h3>{title}</h3>
+                    <p>{body}</p>
+                  </div>
+                ))}
+              </div>
+            </CollapsibleSection>
           </section>
 
           {/* AI & Innovation */}
@@ -374,28 +378,31 @@ export default function Home() {
 
           {/* Industries */}
           <section className="wrap section" id="industries">
-            <div className="reveal" style={{ maxWidth: 760 }}><p className="eyebrow">{t.sections.industries}</p><h2 className="h2">{t.sections.industriesTitle}</h2></div>
-            <div className="grid-3" style={{ marginTop: 44 }}>
-              {data.industries.map((ind, i) => (
-                <div className="card card-row reveal" key={ind.id} style={{ padding: 22, ...stagger(i) }}>
-                  <div className="icon-tile"><Icon name={ind.icon} /></div>
-                  <div><h3 style={{ fontSize: 17 }}>{ind.name}</h3><p style={{ fontSize: 14 }}>{ind.body}</p></div>
-                </div>
-              ))}
-            </div>
+            <CollapsibleSection eyebrow={t.sections.industries} title={t.sections.industriesTitle}>
+              <div className="grid-3" style={{ marginTop: 44 }}>
+                {data.industries.map((ind, i) => (
+                  <div className="card card-row reveal" key={ind.id} style={{ padding: 22, ...stagger(i) }}>
+                    <div className="icon-tile"><Icon name={ind.icon} /></div>
+                    <div><h3 style={{ fontSize: 17 }}>{ind.name}</h3><p style={{ fontSize: 14 }}>{ind.body}</p></div>
+                  </div>
+                ))}
+              </div>
+            </CollapsibleSection>
           </section>
 
           {/* Featured projects */}
           {data.projects.length > 0 && (
             <section className="bg-soft">
               <div className="wrap section">
-                <div className="section-head reveal">
-                  <div><p className="eyebrow">{t.sections.projects}</p><h2 className="h2">{t.sections.projectsTitle}</h2></div>
-                  <Link to="/portfolio" className="more">{t.sections.portfolio} →</Link>
-                </div>
-                <div className="grid-3" style={{ marginTop: 44 }}>
-              {data.projects.map((p, i) => <div key={p.id} className="reveal" style={stagger(i)}><ProjectCard p={p} /></div>)}
-            </div>
+                <CollapsibleSection
+                  eyebrow={t.sections.projects}
+                  title={t.sections.projectsTitle}
+                  right={<Link to="/portfolio" className="more">{t.sections.portfolio} →</Link>}
+                >
+                  <div className="grid-3" style={{ marginTop: 44 }}>
+                    {data.projects.map((p, i) => <div key={p.id} className="reveal" style={stagger(i)}><ProjectCard p={p} /></div>)}
+                  </div>
+                </CollapsibleSection>
               </div>
             </section>
           )}
@@ -420,16 +427,17 @@ export default function Home() {
 
           {/* Why */}
           <section className="wrap section">
-            <div className="reveal" style={{ maxWidth: 760 }}><p className="eyebrow">{t.sections.why}</p><h2 className="h2">{t.sections.whyTitle}</h2></div>
-            <div className="grid-3" style={{ marginTop: 44 }}>
-              {WHYS.map(([title, body], i) => (
-                <div className="card reveal" key={title} style={stagger(i)}>
-                  <p className="why-num text-gradient-dark">0{i + 1}</p>
-                  <h3 style={{ marginTop: 12, fontSize: 19 }}>{title}</h3>
-                  <p>{body}</p>
-                </div>
-              ))}
-            </div>
+            <CollapsibleSection eyebrow={t.sections.why} title={t.sections.whyTitle}>
+              <div className="grid-3" style={{ marginTop: 44 }}>
+                {WHYS.map(([title, body], i) => (
+                  <div className="card reveal" key={title} style={stagger(i)}>
+                    <p className="why-num text-gradient-dark">0{i + 1}</p>
+                    <h3 style={{ marginTop: 12, fontSize: 19 }}>{title}</h3>
+                    <p>{body}</p>
+                  </div>
+                ))}
+              </div>
+            </CollapsibleSection>
           </section>
         </>
       )}
@@ -457,10 +465,11 @@ function Insights({ articles }: { articles: HomeData['articles'] }) {
   return (
     <section className="bg-soft" id="insights">
       <div className="wrap section">
-        <div className="section-head reveal">
-          <div><p className="eyebrow">{t.sections.insights}</p><h2 className="h2">{t.sections.insightsTitle}</h2></div>
-          <Link to="/insights" className="more">{t.sections.allArticles} →</Link>
-        </div>
+        <CollapsibleSection
+          eyebrow={t.sections.insights}
+          title={t.sections.insightsTitle}
+          right={<Link to="/insights" className="more">{t.sections.allArticles} →</Link>}
+        >
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 26 }}>
           {INSIGHT_CATEGORIES.map((c) => <Link key={c} to={`/insights?category=${encodeURIComponent(c)}`} className="pill">{c}</Link>)}
         </div>
@@ -492,6 +501,7 @@ function Insights({ articles }: { articles: HomeData['articles'] }) {
             {msg && <p role="status" className={`notice ${msg.ok ? 'ok' : 'err'}`} style={{ width: '100%', margin: 0 }}>{msg.text}</p>}
           </form>
         </div>
+        </CollapsibleSection>
       </div>
     </section>
   );
